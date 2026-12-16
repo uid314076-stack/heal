@@ -333,7 +333,7 @@ export const AppShell: React.FC<AppShellProps> = ({ title, subtitle, children })
           <div className="flex items-center gap-1.5 sm:gap-2.5 flex-wrap shrink-0">
             <div className="hidden sm:flex items-center gap-1.5 bg-white/10 border border-white/20 rounded-full px-3 py-1.5 text-xs">
               <Building2 className="w-3.5 h-3.5 text-[#F5B461]" />
-              <span className="font-semibold">{activeBranch.name}</span>
+              <span className="font-semibold">{activeBranch?.name || 'HEAL Aesthetic Clinic'}</span>
             </div>
 
             <div className="hidden xl:flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-full px-3 py-1.5 text-xs text-[#F5E6D3]">
