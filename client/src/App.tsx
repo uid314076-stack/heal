@@ -54,8 +54,17 @@ class ErrorBoundary extends React.Component<
   }
 }
 
+const SessionLoadingScreen: React.FC = () => (
+  <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-6">
+    <div className="bg-white rounded-2xl border border-[#E9DFCE] px-6 py-4 shadow-sm text-xs font-semibold text-[#6E5641]">
+      Connecting to HEAL Clinic...
+    </div>
+  </div>
+);
+
 const GuardedRoute: React.FC<{ path: string; element: React.ReactElement }> = ({ path, element }) => {
-  const { currentUser } = useClinic();
+  const { currentUser, sessionReady } = useClinic();
+  if (!sessionReady) return <SessionLoadingScreen />;
   if (!currentUser) return <Navigate to="/login" replace />;
   if (!canAccessRoute(currentUser.role, path)) {
     return <Navigate to={ROLE_HIERARCHY[currentUser.role].landingRoute} replace />;
@@ -64,7 +73,8 @@ const GuardedRoute: React.FC<{ path: string; element: React.ReactElement }> = ({
 };
 
 const RootRedirect: React.FC = () => {
-  const { currentUser } = useClinic();
+  const { currentUser, sessionReady } = useClinic();
+  if (!sessionReady) return <SessionLoadingScreen />;
   if (!currentUser) return <Navigate to="/login" replace />;
   return <Navigate to={ROLE_HIERARCHY[currentUser.role].landingRoute} replace />;
 };
