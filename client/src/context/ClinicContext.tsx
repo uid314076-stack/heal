@@ -132,7 +132,7 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const completeLogin = async (session: AuthSessionPayload): Promise<LoginResult> => {
     applyAuthSession(session);
-    applyBootstrap(await api.bootstrap());
+    void api.bootstrap().then(applyBootstrap).catch(() => {});
     notify(`Signed in as ${session.user.fullName} (${ROLE_HIERARCHY[session.user.role].label})`);
     return { ok: true, user: session.user };
   };
