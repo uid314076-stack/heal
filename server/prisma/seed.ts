@@ -893,57 +893,57 @@ async function main(): Promise<void> {
 
   await prisma.$transaction(
     async (tx) => {
-      await tx.branch.createMany({ data: branches });
-      await tx.department.createMany({ data: departments });
-      await tx.staffUser.createMany({ data: staff });
-      await tx.doctorDutyStatus.createMany({ data: doctorDutyStatuses });
-      await tx.deptAssignment.createMany({ data: deptAssignments });
-      await tx.serviceMaster.createMany({ data: services });
-      await tx.consumableMaster.createMany({ data: consumables });
-      await tx.medicineMaster.createMany({ data: medicineMasters });
-      await tx.medicineBatch.createMany({ data: medicineBatches });
-      await tx.allergyMaster.createMany({ data: allergies });
-      await tx.comorbidityMaster.createMany({ data: comorbidities });
-      await tx.reasonOption.createMany({ data: reasons });
-      await tx.messageTemplate.createMany({ data: messageTemplates });
+      if (branches.length > 0) await tx.branch.createMany({ data: branches });
+      if (departments.length > 0) await tx.department.createMany({ data: departments });
+      if (staff.length > 0) await tx.staffUser.createMany({ data: staff });
+      if (doctorDutyStatuses.length > 0) await tx.doctorDutyStatus.createMany({ data: doctorDutyStatuses });
+      if (deptAssignments.length > 0) await tx.deptAssignment.createMany({ data: deptAssignments });
+      if (services.length > 0) await tx.serviceMaster.createMany({ data: services });
+      if (consumables.length > 0) await tx.consumableMaster.createMany({ data: consumables });
+      if (medicineMasters.length > 0) await tx.medicineMaster.createMany({ data: medicineMasters });
+      if (medicineBatches.length > 0) await tx.medicineBatch.createMany({ data: medicineBatches });
+      if (allergies.length > 0) await tx.allergyMaster.createMany({ data: allergies });
+      if (comorbidities.length > 0) await tx.comorbidityMaster.createMany({ data: comorbidities });
+      if (reasons.length > 0) await tx.reasonOption.createMany({ data: reasons });
+      if (messageTemplates.length > 0) await tx.messageTemplate.createMany({ data: messageTemplates });
 
-      await tx.patient.createMany({ data: patients });
-      await tx.patientAllergy.createMany({ data: patientAllergies });
-      await tx.patientComorbidity.createMany({ data: patientComorbidities });
-      await tx.patientMedicine.createMany({ data: patientMedicines });
-      await tx.patientDocument.createMany({ data: patientDocuments });
-      await tx.patientNote.createMany({ data: patientNotes });
+      if (patients.length > 0) await tx.patient.createMany({ data: patients });
+      if (patientAllergies.length > 0) await tx.patientAllergy.createMany({ data: patientAllergies });
+      if (patientComorbidities.length > 0) await tx.patientComorbidity.createMany({ data: patientComorbidities });
+      if (patientMedicines.length > 0) await tx.patientMedicine.createMany({ data: patientMedicines });
+      if (patientDocuments.length > 0) await tx.patientDocument.createMany({ data: patientDocuments });
+      if (patientNotes.length > 0) await tx.patientNote.createMany({ data: patientNotes });
 
-      await tx.appointment.createMany({ data: appointments });
-      await tx.doctorSlotBlock.createMany({ data: slotBlocks });
-      await tx.visit.createMany({ data: visits });
-      await tx.queueToken.createMany({ data: tokens });
-      await tx.tokenNote.createMany({ data: tokenNotes });
-      await tx.tokenStageEvent.createMany({ data: tokenStageEvents });
-      await tx.vitalsRecord.createMany({ data: vitals });
+      if (appointments.length > 0) await tx.appointment.createMany({ data: appointments });
+      if (slotBlocks.length > 0) await tx.doctorSlotBlock.createMany({ data: slotBlocks });
+      if (visits.length > 0) await tx.visit.createMany({ data: visits });
+      if (tokens.length > 0) await tx.queueToken.createMany({ data: tokens });
+      if (tokenNotes.length > 0) await tx.tokenNote.createMany({ data: tokenNotes });
+      if (tokenStageEvents.length > 0) await tx.tokenStageEvent.createMany({ data: tokenStageEvents });
+      if (vitals.length > 0) await tx.vitalsRecord.createMany({ data: vitals });
 
-      await tx.consultation.createMany({ data: consultations });
-      await tx.pharmacyOrder.createMany({ data: pharmacyOrders });
-      await tx.prescriptionLine.createMany({ data: prescriptionLines });
-      await tx.nursingMedAdminOrder.createMany({ data: nursingMedOrders });
-      await tx.nursingMedConsumable.createMany({ data: nursingMedConsumables });
-      await tx.nursingAdviceNote.createMany({ data: nursingAdvice });
-      await tx.labOrder.createMany({ data: labOrders });
-      await tx.nursingProcedure.createMany({ data: procedures });
-      await tx.procedureConsumable.createMany({ data: procedureConsumables });
-      await tx.nursingObservation.createMany({ data: observations });
-      await tx.observationVitalsEntry.createMany({ data: observationVitals });
+      if (consultations.length > 0) await tx.consultation.createMany({ data: consultations });
+      if (pharmacyOrders.length > 0) await tx.pharmacyOrder.createMany({ data: pharmacyOrders });
+      if (prescriptionLines.length > 0) await tx.prescriptionLine.createMany({ data: prescriptionLines });
+      if (nursingMedOrders.length > 0) await tx.nursingMedAdminOrder.createMany({ data: nursingMedOrders });
+      if (nursingMedConsumables.length > 0) await tx.nursingMedConsumable.createMany({ data: nursingMedConsumables });
+      if (nursingAdvice.length > 0) await tx.nursingAdviceNote.createMany({ data: nursingAdvice });
+      if (labOrders.length > 0) await tx.labOrder.createMany({ data: labOrders });
+      if (procedures.length > 0) await tx.nursingProcedure.createMany({ data: procedures });
+      if (procedureConsumables.length > 0) await tx.procedureConsumable.createMany({ data: procedureConsumables });
+      if (observations.length > 0) await tx.nursingObservation.createMany({ data: observations });
+      if (observationVitals.length > 0) await tx.observationVitalsEntry.createMany({ data: observationVitals });
 
-      await tx.invoice.createMany({ data: invoices });
-      await tx.invoiceItem.createMany({ data: invoiceItems });
-      await tx.payment.createMany({ data: payments });
-      await tx.refund.createMany({ data: refunds });
+      if (invoices.length > 0) await tx.invoice.createMany({ data: invoices });
+      if (invoiceItems.length > 0) await tx.invoiceItem.createMany({ data: invoiceItems });
+      if (payments.length > 0) await tx.payment.createMany({ data: payments });
+      if (refunds.length > 0) await tx.refund.createMany({ data: refunds });
 
-      await tx.followUpTask.createMany({ data: followUpTasks });
-      await tx.messageLog.createMany({ data: messageLogs });
-      await tx.feedbackItem.createMany({ data: feedbackItems });
-      await tx.auditLog.createMany({ data: auditLogs });
-      await tx.systemSetting.createMany({ data: systemSettings });
+      if (followUpTasks.length > 0) await tx.followUpTask.createMany({ data: followUpTasks });
+      if (messageLogs.length > 0) await tx.messageLog.createMany({ data: messageLogs });
+      if (feedbackItems.length > 0) await tx.feedbackItem.createMany({ data: feedbackItems });
+      if (auditLogs.length > 0) await tx.auditLog.createMany({ data: auditLogs });
+      if (systemSettings.length > 0) await tx.systemSetting.createMany({ data: systemSettings });
     },
     { timeout: 120_000 },
   );
