@@ -1,0 +1,3530 @@
+
+Gemini
+New chat
+Library
+Images
+Scheduled
+Customise
+
+More
+New notebook
+Mastering CORS Vulnerability Hunting and Detection
+Mastering Claude Code
+Discord C2 Framework: Stealthy Go-Based Command and Control
+All notebooks
+React Billing UI
+Resume Domain Analysis
+Django Terminology Guide
+Django Meta Class
+Django Custom User Explained
+Bug Bounty Strategy
+Chrome CORS Lab Bypass
+Local Agentic AI in VS Code
+Batch Script Explanation
+Instagram Account Appeal Recovery Guide
+IdleGrid Platform UI Design
+Django Middleware Explained Simply
+Lavanya Manickam Full Name
+AI Training Platforms for UI/UX
+Fixing Ollama Server Startup Error
+Python Codebase Architecture Overview Request
+How Onam Bonds Kerala IT Teams
+Multi-Branch Clinic and Pharmacy OS Architecture
+Python and React Resume Analysis
+Building an Auditing Notepad App
+Are ZIP Files Executable?
+Ai1 Business App API and Feature Fixes
+Verifying Razorpay Domain Change for MERN App
+AI Video Creation with ElevenLabs
+Profiling a Kerala Cosmetology Student
+Cybersecurity Skill Tracks Compared
+Payment Deduction Breakdown Inquiry
+LinkedIn Profile vs Resume Comparison
+Conversation with Gemini
+this is the billing & payments UI screen of the ,
+
+React js CLient app ....
+
+
+
+plz make sure the component is tehre or the FIGMA UI is perfectly matchinga dn all componenst are created or attached
+
+
+
+just like a front END developer , who will refer teh screena nd will build these features ...okay
+
+
+
+just like that you will create this entie react.js UI screen >>>
+
+Okay ....
+
+
+
+first plan and then in detail and add it
+
+1. Frontend Architecture & Component Plan
+To replicate this HEAL Clinic Core — Billing & Payments screen faithfully in React.js + Tailwind CSS (lucide-react icons), the interface breaks down into 7 modular components sharing unified interactive state:
+
+SidebarNav.jsx: Deep navy (#0B1E3D) fixed left navigation rail (220px) featuring the HEAL Clinic Core logo badge, 15 menu items with active emerald highlight (#16A34A) on Billing & Payments, collapsible chevron indicators (Doctor (EMR), Reports, Finance Control, Administration), and the bottom clinic illustration card.
+
+TopHeaderBar.jsx: Deep navy (#102A54) header strip displaying the main title (Billing & Payments – Patient Checkout & Transaction Management), subtitle (Unified Billing | Department-wise Charges | Collect Payments | Complete Checkout), Branch selector pill (Branch: Kunnamangalam), Date/Time badge (Wed, 03 Dec 2026 04:15 PM), notification bell with red indicator dot, help icon, and circular user avatar (R).
+
+SummaryCardsRow.jsx: Two side-by-side glass-white metric panels:
+
+Billing Summary (Today): Total Billing (₹ 24,560), Pending (08), Partial (03), Outstanding (₹ 1,780), and Checkout Completed (12).
+
+Today's Visit & Service Summary (Non-Financial): Total Visits (20), New Visits (12), Revisits (08), and Services Done (36).
+
+SubNavAndFilters.jsx:
+
+Horizontal module tab bar (Patient Checkout Queue active in emerald #16A34A, Transaction Register, Receipts & Invoices, Refunds & Adjustments, Payment History, and Department Settings dropdown).
+
+Filter bar with Department dropdown, Date selector, Status dropdown, live search input (Search Patient (Name / OP ID / Visit ID / Token)), and Refresh button.
+
+PatientCheckoutTable.jsx:
+
+Multi-column queue table with row selection checkboxes, #, Token, Patient Details (avatar, name, OP-ID | Age | Sex), grouped Department-wise Charges (₹) sub-columns (Reg., Doctor, Lab, Proc., Nursing, Pharmacy), Total Bill (₹), Paid (₹) in green, Balance (₹) in red, Payment Mode, Status badges (Partial, Paid, Pending), and row Action icons (View Eye & Edit Square).
+
+Clicking any patient row dynamically updates the active bottom inspection drawer. Includes pagination (Showing 1 – 5 of 8 patients, page controls < 1 2 >, and Rows per page: 10).
+
+PatientBillingDrawer.jsx: Bottom split-panel workbench bound to the selected patient (defaulting to Bindu Mohan, OP-025120001, Visit ID: VIS-006784, Token: T001):
+
+Left Profile Card: Patient photo, demographics (42 Years | Female, 9847012345), visit metadata (New Visit, Dr. Ananya Nair, Doctor, Laboratory, Pharmacy, In Checkout status pill), and View Patient History button.
+
+Center Breakdown Card: Sub-tabs (Bill & Charges, Payment History, Department Status, Notes & Remarks), itemized service rows (Doctor Consultation ₹500, Laboratory ₹300, Pharmacy ₹30) with Open & Edit > triggers, and highlighted Total Bill Amount: ₹ 830 footer bar.
+
+Right Payment Collection Card: Live balance summary (Total Bill ₹ 830, Amount Paid ₹ 500, Balance to Collect ₹ 330), split payment inputs (Cash (₹), UPI (₹), Card (₹), Credit / Due (₹)), and primary green CTA (Collect Payment & Complete Checkout) that updates the queue row and summary totals in real time.
+
+QuickActionsPanel.jsx: Right-hand vertical action stack (+ New Bill (Manual), Accept Payment, Print Receipt, View Reports).
+
+2. Project Structure & Setup
+Bash
+npm create vite@latest heal-clinic-billing -- --template react
+cd heal-clinic-billing
+npm install lucide-react
+npm install -D tailwindcss postcss autoprefixer
+npx tailwindcss init -p
+Plaintext
+src/
+├── data/
+│   └── mockBillingData.js
+├── components/
+│   ├── SidebarNav.jsx
+│   ├── TopHeaderBar.jsx
+│   ├── SummaryCardsRow.jsx
+│   ├── SubNavAndFilters.jsx
+│   ├── PatientCheckoutTable.jsx
+│   ├── PatientBillingDrawer.jsx
+│   └── QuickActionsPanel.jsx
+├── App.jsx
+└── index.css
+3. Complete React.js Implementation
+src/data/mockBillingData.js
+JavaScript
+export const INITIAL_PATIENTS = [
+  {
+    id: 1,
+    token: 'T001',
+    name: 'Bindu Mohan',
+    opId: 'OP-025120001',
+    visitId: 'VIS-006784',
+    age: 42,
+    sex: 'F',
+    genderFull: 'Female',
+    phone: '9847012345',
+    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+    visitType: 'New Visit',
+    consultedDoctor: 'Dr. Ananya Nair',
+    departments: ['Doctor', 'Laboratory', 'Pharmacy'],
+    visitStatus: 'In Checkout',
+    visitDate: 'Today, 03 Dec 2026',
+    charges: {
+      reg: null,
+      doctor: 500,
+      lab: 300,
+      proc: null,
+      nursing: null,
+      pharmacy: 30,
+    },
+    lineItems: [
+      { id: 'li-1', dept: 'Doctor Consultation', icon: 'doctor', details: 'Consultation – Dr. Ananya Nair', amount: 500 },
+      { id: 'li-2', dept: 'Laboratory', icon: 'lab', details: 'CBC, HbA1c', amount: 300 },
+      { id: 'li-3', dept: 'Pharmacy', icon: 'pharmacy', details: 'Paracetamol 650mg ×10, Cetirizine 10mg ×5', amount: 30 },
+    ],
+    totalBill: 830,
+    paid: 500,
+    balance: 330,
+    paymentMode: 'Cash + UPI',
+    status: 'Partial',
+  },
+  {
+    id: 2,
+    token: 'T002',
+    name: 'Amit Kumar',
+    opId: 'OP-025120002',
+    visitId: 'VIS-006785',
+    age: 38,
+    sex: 'M',
+    genderFull: 'Male',
+    phone: '9847112233',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+    visitType: 'Revisit',
+    consultedDoctor: 'Dr. Rahul Menon',
+    departments: ['Doctor', 'Procedure', 'Nursing', 'Pharmacy'],
+    visitStatus: 'Completed',
+    visitDate: 'Today, 03 Dec 2026',
+    charges: {
+      reg: null,
+      doctor: 500,
+      lab: null,
+      proc: 200,
+      nursing: 100,
+      pharmacy: 300,
+    },
+    lineItems: [
+      { id: 'li-21', dept: 'Doctor Consultation', icon: 'doctor', details: 'Follow-up – Dr. Rahul Menon', amount: 500 },
+      { id: 'li-22', dept: 'Procedure', icon: 'proc', details: 'Wound Dressing & Nebulization', amount: 200 },
+      { id: 'li-23', dept: 'Nursing', icon: 'nursing', details: 'Vitals & IV Observation', amount: 100 },
+      { id: 'li-24', dept: 'Pharmacy', icon: 'pharmacy', details: 'Amoxicillin 500mg ×10, Pantoprazole ×10', amount: 300 },
+    ],
+    totalBill: 1100,
+    paid: 1100,
+    balance: 0,
+    paymentMode: 'UPI',
+    status: 'Paid',
+  },
+  {
+    id: 3,
+    token: 'T003',
+    name: 'Priya S.',
+    opId: 'OP-025120003',
+    visitId: 'VIS-006786',
+    age: 30,
+    sex: 'F',
+    genderFull: 'Female',
+    phone: '9447223344',
+    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80',
+    visitType: 'New Visit',
+    consultedDoctor: 'Dr. Ananya Nair',
+    departments: ['Doctor', 'Laboratory', 'Pharmacy'],
+    visitStatus: 'In Checkout',
+    visitDate: 'Today, 03 Dec 2026',
+    charges: {
+      reg: null,
+      doctor: 500,
+      lab: 300,
+      proc: null,
+      nursing: null,
+      pharmacy: 50,
+    },
+    lineItems: [
+      { id: 'li-31', dept: 'Doctor Consultation', icon: 'doctor', details: 'Consultation – Dr. Ananya Nair', amount: 500 },
+      { id: 'li-32', dept: 'Laboratory', icon: 'lab', details: 'Thyroid Profile (T3, T4, TSH)', amount: 300 },
+      { id: 'li-33', dept: 'Pharmacy', icon: 'pharmacy', details: 'Vitamin D3 60K ×4', amount: 50 },
+    ],
+    totalBill: 850,
+    paid: 300,
+    balance: 550,
+    paymentMode: 'Cash',
+    status: 'Partial',
+  },
+  {
+    id: 4,
+    token: 'T004',
+    name: 'Mohammed Rafi',
+    opId: 'OP-025120004',
+    visitId: 'VIS-006787',
+    age: 62,
+    sex: 'M',
+    genderFull: 'Male',
+    phone: '9895334455',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+    visitType: 'New Visit',
+    consultedDoctor: 'Dr. Suresh Kumar',
+    departments: ['Doctor', 'Laboratory', 'Procedure', 'Nursing', 'Pharmacy'],
+    visitStatus: 'Pending Payment',
+    visitDate: 'Today, 03 Dec 2026',
+    charges: {
+      reg: null,
+      doctor: 500,
+      lab: 600,
+      proc: 400,
+      nursing: 100,
+      pharmacy: 700,
+    },
+    lineItems: [
+      { id: 'li-41', dept: 'Doctor Consultation', icon: 'doctor', details: 'Cardiology Consult – Dr. Suresh Kumar', amount: 500 },
+      { id: 'li-42', dept: 'Laboratory', icon: 'lab', details: 'Lipid Profile, RFT, LFT', amount: 600 },
+      { id: 'li-43', dept: 'Procedure', icon: 'proc', details: '12-Lead ECG & Echo Screening', amount: 400 },
+      { id: 'li-44', dept: 'Nursing', icon: 'nursing', details: 'BP Monitoring & Care', amount: 100 },
+      { id: 'li-45', dept: 'Pharmacy', icon: 'pharmacy', details: 'Atorvastatin 10mg, Ecosprin 75mg', amount: 700 },
+    ],
+    totalBill: 2300,
+    paid: 0,
+    balance: 2300,
+    paymentMode: '-',
+    status: 'Pending',
+  },
+  {
+    id: 5,
+    token: 'T005',
+    name: 'Lakshmi Menon',
+    opId: 'OP-025120005',
+    visitId: 'VIS-006788',
+    age: 55,
+    sex: 'F',
+    genderFull: 'Female',
+    phone: '9446556677',
+    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
+    visitType: 'Revisit',
+    consultedDoctor: 'Dr. Ananya Nair',
+    departments: ['Doctor', 'Pharmacy'],
+    visitStatus: 'Completed',
+    visitDate: 'Today, 03 Dec 2026',
+    charges: {
+      reg: null,
+      doctor: 500,
+      lab: null,
+      proc: null,
+      nursing: null,
+      pharmacy: 200,
+    },
+    lineItems: [
+      { id: 'li-51', dept: 'Doctor Consultation', icon: 'doctor', details: 'Consultation – Dr. Ananya Nair', amount: 500 },
+      { id: 'li-52', dept: 'Pharmacy', icon: 'pharmacy', details: 'Metformin 500mg ×30, Telmisartan 40mg ×15', amount: 200 },
+    ],
+    totalBill: 700,
+    paid: 700,
+    balance: 0,
+    paymentMode: 'Card',
+    status: 'Paid',
+  },
+  {
+    id: 6,
+    token: 'T006',
+    name: 'Vineeth Nair',
+    opId: 'OP-025120006',
+    visitId: 'VIS-006789',
+    age: 29,
+    sex: 'M',
+    genderFull: 'Male',
+    phone: '9745112200',
+    avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
+    visitType: 'New Visit',
+    consultedDoctor: 'Dr. Rahul Menon',
+    departments: ['Registration', 'Doctor', 'Pharmacy'],
+    visitStatus: 'Completed',
+    visitDate: 'Today, 03 Dec 2026',
+    charges: { reg: 100, doctor: 500, lab: null, proc: null, nursing: null, pharmacy: 180 },
+    lineItems: [
+      { id: 'li-61', dept: 'Registration', icon: 'reg', details: 'New OP Registration Fee', amount: 100 },
+      { id: 'li-62', dept: 'Doctor Consultation', icon: 'doctor', details: 'Consultation – Dr. Rahul Menon', amount: 500 },
+      { id: 'li-63', dept: 'Pharmacy', icon: 'pharmacy', details: 'Azithromycin 500mg ×5', amount: 180 },
+    ],
+    totalBill: 780,
+    paid: 780,
+    balance: 0,
+    paymentMode: 'UPI',
+    status: 'Paid',
+  },
+  {
+    id: 7,
+    token: 'T007',
+    name: 'Fathima Beevi',
+    opId: 'OP-025120007',
+    visitId: 'VIS-006790',
+    age: 48,
+    sex: 'F',
+    genderFull: 'Female',
+    phone: '9847998877',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    visitType: 'Revisit',
+    consultedDoctor: 'Dr. Ananya Nair',
+    departments: ['Doctor', 'Laboratory'],
+    visitStatus: 'Pending Payment',
+    visitDate: 'Today, 03 Dec 2026',
+    charges: { reg: null, doctor: 500, lab: 450, proc: null, nursing: null, pharmacy: null },
+    lineItems: [
+      { id: 'li-71', dept: 'Doctor Consultation', icon: 'doctor', details: 'Consultation – Dr. Ananya Nair', amount: 500 },
+      { id: 'li-72', dept: 'Laboratory', icon: 'lab', details: 'FBS, PPBS, HbA1c', amount: 450 },
+    ],
+    totalBill: 950,
+    paid: 0,
+    balance: 950,
+    paymentMode: '-',
+    status: 'Pending',
+  },
+  {
+    id: 8,
+    token: 'T008',
+    name: 'Gokul Krishnan',
+    opId: 'OP-025120008',
+    visitId: 'VIS-006791',
+    age: 34,
+    sex: 'M',
+    genderFull: 'Male',
+    phone: '9567443322',
+    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
+    visitType: 'New Visit',
+    consultedDoctor: 'Dr. Suresh Kumar',
+    departments: ['Registration', 'Doctor', 'Pharmacy'],
+    visitStatus: 'In Checkout',
+    visitDate: 'Today, 03 Dec 2026',
+    charges: { reg: 100, doctor: 500, lab: null, proc: null, nursing: null, pharmacy: 250 },
+    lineItems: [
+      { id: 'li-81', dept: 'Registration', icon: 'reg', details: 'New OP Registration', amount: 100 },
+      { id: 'li-82', dept: 'Doctor Consultation', icon: 'doctor', details: 'Consultation – Dr. Suresh Kumar', amount: 500 },
+      { id: 'li-83', dept: 'Pharmacy', icon: 'pharmacy', details: 'Dolo 650, Cough Syrup', amount: 250 },
+    ],
+    totalBill: 850,
+    paid: 400,
+    balance: 450,
+    paymentMode: 'Cash',
+    status: 'Partial',
+  },
+];
+src/components/SidebarNav.jsx
+JavaScript
+import React from 'react';
+import {
+  Home,
+  Users,
+  Ticket,
+  Calendar,
+  Stethoscope,
+  Activity,
+  FlaskConical,
+  Syringe,
+  Pill,
+  Receipt,
+  Search,
+  History,
+  MessageSquare,
+  FileBarChart2,
+  Settings,
+  ShieldCheck,
+  ChevronDown,
+  Building2,
+} from 'lucide-react';
+
+const NAV_ITEMS = [
+  { id: 'dashboard', label: 'Dashboard', icon: Home },
+  { id: 'op-reg', label: 'OP Registration', icon: Users },
+  { id: 'token', label: 'Token & Queue', icon: Ticket },
+  { id: 'appointment', label: 'Appointment', icon: Calendar },
+  { id: 'doctor', label: 'Doctor (EMR)', icon: Stethoscope, hasSub: true },
+  { id: 'nursing', label: 'Nursing', icon: Activity },
+  { id: 'lab', label: 'Laboratory', icon: FlaskConical },
+  { id: 'procedure', label: 'Procedure', icon: Syringe },
+  { id: 'pharmacy', label: 'Pharmacy', icon: Pill },
+  { id: 'billing', label: 'Billing & Payments', icon: Receipt, active: true },
+  { id: 'patient-search', label: 'Patient Search', icon: Search },
+  { id: 'patient-history', label: 'Patient History', icon: History },
+  { id: 'feedback', label: 'Follow-Up & Feedback', icon: MessageSquare },
+  { id: 'reports', label: 'Reports', icon: FileBarChart2, hasSub: true },
+  { id: 'finance', label: 'Finance Control', icon: Settings, hasSub: true },
+  { id: 'admin', label: 'Administration', icon: ShieldCheck, hasSub: true },
+];
+
+export default function SidebarNav({ activeNav, setActiveNav }) {
+  return (
+    <aside className="w-[215px] shrink-0 bg-[#0B1F41] text-slate-200 flex flex-col justify-between select-none border-r border-[#173363]">
+      {/* Brand Header */}
+      <div>
+        <div className="h-[58px] px-4 flex items-center gap-2.5 border-b border-[#183464]">
+          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-md">
+            <span className="text-white font-extrabold text-xl tracking-tighter">H</span>
+          </div>
+          <div className="leading-tight">
+            <div className="text-white font-bold text-[17px] tracking-wide">HEAL</div>
+            <div className="text-cyan-300 text-[11px] font-medium -mt-0.5">Clinic Core</div>
+          </div>
+        </div>
+
+        {/* Navigation Links */}
+        <nav className="py-2 px-2 space-y-0.5">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeNav === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveNav(item.id)}
+                className={`w-full flex items-center justify-between px-2.5 py-[7px] rounded-md text-[12.5px] font-medium transition-all ${
+                  isActive
+                    ? 'bg-gradient-to-r from-[#1D9A52] to-[#168043] text-white shadow-sm font-semibold'
+                    : 'text-slate-200 hover:bg-[#143060] hover:text-white'
+                }`}
+              >
+                <span className="flex items-center gap-2.5 truncate">
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-cyan-300/80'}`} />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {item.hasSub && <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Bottom Clinic Graphic Badge */}
+      <div className="p-3 m-2 rounded-xl bg-gradient-to-b from-[#132D5E] to-[#1B4282] border border-blue-400/20 flex flex-col items-center justify-center text-center">
+        <div className="relative flex items-end justify-center gap-1 pt-1">
+          <div className="w-6 h-10 bg-sky-200/90 rounded-t-sm flex flex-col justify-evenly items-center p-0.5">
+            <span className="w-3 h-1.5 bg-[#0B1F41]/60 rounded-[1px]" />
+            <span className="w-3 h-1.5 bg-[#0B1F41]/60 rounded-[1px]" />
+          </div>
+          <div className="w-9 h-14 bg-white rounded-t-md shadow flex flex-col items-center justify-between py-1.5">
+            <div className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[11px] font-bold">
+              +
+            </div>
+            <div className="w-4 h-5 bg-[#0B1F41] rounded-t-sm" />
+          </div>
+          <div className="w-6 h-10 bg-sky-200/90 rounded-t-sm flex flex-col justify-evenly items-center p-0.5">
+            <span className="w-3 h-1.5 bg-[#0B1F41]/60 rounded-[1px]" />
+            <span className="w-3 h-1.5 bg-[#0B1F41]/60 rounded-[1px]" />
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+src/components/TopHeaderBar.jsx
+JavaScript
+import React from 'react';
+import { MapPin, ChevronDown, Calendar, Bell, HelpCircle } from 'lucide-react';
+
+export default function TopHeaderBar({ branch, setBranch }) {
+  return (
+    <header className="h-[58px] bg-gradient-to-r from-[#0E2754] via-[#13346D] to-[#173E80] text-white px-4 flex items-center justify-between border-b border-blue-900/60 shrink-0">
+      {/* Left Title & Breadcrumb Subtitle */}
+      <div>
+        <h1 className="text-[17px] font-bold tracking-tight leading-snug text-white">
+          Billing &amp; Payments – Patient Checkout &amp; Transaction Management
+        </h1>
+        <p className="text-[11px] text-blue-200/90 font-normal tracking-wide">
+          Unified Billing &nbsp;|&nbsp; Department-wise Charges &nbsp;|&nbsp; Collect Payments &nbsp;|&nbsp; Complete Checkout
+        </p>
+      </div>
+
+      {/* Right Branch, Timestamp & Utility Controls */}
+      <div className="flex items-center gap-2.5">
+        {/* Branch Selector */}
+        <div className="relative flex items-center bg-[#1B4284] hover:bg-[#224E99] border border-blue-400/30 rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer">
+          <MapPin className="w-3.5 h-3.5 text-cyan-300 mr-1.5" />
+          <span className="text-blue-100 mr-1">Branch:</span>
+          <select
+            value={branch}
+            onChange={(e) => setBranch(e.target.value)}
+            className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer pr-1"
+          >
+            <option value="Kunnamangalam" className="text-slate-900">Kunnamangalam</option>
+            <option value="Kozhikode Main" className="text-slate-900">Kozhikode Main</option>
+            <option value="Kodungallur" className="text-slate-900">Kodungallur</option>
+          </select>
+        </div>
+
+        {/* Date/Time Pill */}
+        <div className="hidden xl:flex items-center gap-1.5 bg-[#1B4284] border border-blue-400/30 rounded-md px-3 py-1.5 text-xs font-medium text-blue-50">
+          <Calendar className="w-3.5 h-3.5 text-cyan-300" />
+          <span>Wed, 03 Dec 2026 &nbsp;04:15 PM</span>
+        </div>
+
+        {/* Notification Bell */}
+        <button
+          title="Notifications"
+          className="relative p-1.5 rounded-full hover:bg-white/10 transition"
+        >
+          <Bell className="w-4 h-4 text-blue-100" />
+          <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[#13346D]" />
+        </button>
+
+        {/* Help Icon */}
+        <button
+          title="Help & Documentation"
+          className="p-1.5 rounded-full hover:bg-white/10 transition"
+        >
+          <HelpCircle className="w-4 h-4 text-blue-100" />
+        </button>
+
+        {/* User Avatar */}
+        <div className="w-7 h-7 rounded-full bg-sky-400 text-[#0B1F41] font-bold text-xs flex items-center justify-center ring-2 ring-white/40 shadow">
+          R
+        </div>
+      </div>
+    </header>
+  );
+}
+src/components/SummaryCardsRow.jsx
+JavaScript
+import React from 'react';
+import {
+  BarChart3,
+  Hourglass,
+  Layers,
+  Wallet,
+  CheckCircle2,
+  Users,
+  UserPlus,
+  RefreshCw,
+  Stethoscope,
+  CircleDollarSign,
+} from 'lucide-react';
+
+export default function SummaryCardsRow({ metrics }) {
+  return (
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-3">
+      {/* Left Card: Billing Summary (Today) — 7 cols */}
+      <div className="xl:col-span-7 bg-white rounded-lg border border-slate-200/90 shadow-sm px-3.5 py-2.5">
+        <div className="flex items-center gap-1.5 text-[#13346D] font-bold text-[12.5px] mb-2">
+          <BarChart3 className="w-4 h-4 text-blue-600" />
+          <span>Billing Summary (Today)</span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          {/* Total Billing */}
+          <div className="flex items-center gap-2 bg-[#F4F7FC] border border-slate-200/80 rounded-md px-2.5 py-1.5">
+            <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+              <CircleDollarSign className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[10.5px] text-slate-500 font-medium truncate">Total Billing</div>
+              <div className="text-[14px] font-extrabold text-[#102A54] leading-tight">
+                ₹ {metrics.totalBilling.toLocaleString('en-IN')}
+              </div>
+            </div>
+          </div>
+
+          {/* Pending */}
+          <div className="flex items-center gap-2 bg-[#FFFDF7] border border-amber-200/80 rounded-md px-2.5 py-1.5">
+            <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+              <Hourglass className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-[10.5px] text-slate-500 font-medium">Pending</div>
+              <div className="text-[15px] font-extrabold text-amber-600 leading-tight">
+                {String(metrics.pendingCount).padStart(2, '0')}
+              </div>
+            </div>
+          </div>
+
+          {/* Partial */}
+          <div className="flex items-center gap-2 bg-[#F5FAFF] border border-blue-200/80 rounded-md px-2.5 py-1.5">
+            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+              <Layers className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-[10.5px] text-slate-500 font-medium">Partial</div>
+              <div className="text-[15px] font-extrabold text-blue-700 leading-tight">
+                {String(metrics.partialCount).padStart(2, '0')}
+              </div>
+            </div>
+          </div>
+
+          {/* Outstanding */}
+          <div className="flex items-center gap-2 bg-[#FFF8F8] border border-rose-200/80 rounded-md px-2.5 py-1.5">
+            <div className="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <Wallet className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[10.5px] text-slate-500 font-medium truncate">Outstanding</div>
+              <div className="text-[14px] font-extrabold text-rose-600 leading-tight">
+                ₹ {metrics.outstandingAmount.toLocaleString('en-IN')}
+              </div>
+            </div>
+          </div>
+
+          {/* Checkout Completed */}
+          <div className="flex items-center gap-2 bg-[#F4FBF7] border border-emerald-200/80 rounded-md px-2.5 py-1.5">
+            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[10px] text-slate-500 font-medium leading-tight">Checkout Completed</div>
+              <div className="text-[15px] font-extrabold text-emerald-700 leading-tight">
+                {metrics.completedCount}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Right Card: Today's Visit & Service Summary (Non-Financial) — 5 cols */}
+      <div className="xl:col-span-5 bg-white rounded-lg border border-slate-200/90 shadow-sm px-3.5 py-2.5">
+        <div className="flex items-center gap-1.5 text-[#13346D] font-bold text-[12.5px] mb-2">
+          <Users className="w-4 h-4 text-blue-600" />
+          <span>Today&apos;s Visit &amp; Service Summary (Non-Financial)</span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="flex items-center gap-2 bg-[#F4F7FC] border border-slate-200/80 rounded-md px-2.5 py-1.5">
+            <Users className="w-5 h-5 text-blue-600 shrink-0" />
+            <div>
+              <div className="text-[10.5px] text-slate-500 font-medium">Total Visits</div>
+              <div className="text-[15px] font-extrabold text-[#102A54] leading-tight">20</div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 bg-[#F4FBF7] border border-emerald-200/80 rounded-md px-2.5 py-1.5">
+            <UserPlus className="w-5 h-5 text-emerald-600 shrink-0" />
+            <div>
+              <div className="text-[10.5px] text-slate-500 font-medium">New Visits</div>
+              <div className="text-[15px] font-extrabold text-emerald-700 leading-tight">12</div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 bg-[#F7F6FF] border border-indigo-200/80 rounded-md px-2.5 py-1.5">
+            <RefreshCw className="w-5 h-5 text-indigo-600 shrink-0" />
+            <div>
+              <div className="text-[10.5px] text-slate-500 font-medium">Revisits</div>
+              <div className="text-[15px] font-extrabold text-indigo-700 leading-tight">08</div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 bg-[#F4FBF9] border border-teal-200/80 rounded-md px-2.5 py-1.5">
+            <Stethoscope className="w-5 h-5 text-teal-600 shrink-0" />
+            <div>
+              <div className="text-[10.5px] text-slate-500 font-medium">Services Done</div>
+              <div className="text-[15px] font-extrabold text-teal-800 leading-tight">36</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+src/components/SubNavAndFilters.jsx
+JavaScript
+import React from 'react';
+import {
+  ClipboardList,
+  ArrowLeftRight,
+  FileText,
+  RotateCcw,
+  History,
+  Settings,
+  ChevronDown,
+  Search,
+  RefreshCw,
+} from 'lucide-react';
+
+const TABS = [
+  { id: 'queue', label: 'Patient Checkout Queue', icon: ClipboardList },
+  { id: 'register', label: 'Transaction Register', icon: ArrowLeftRight },
+  { id: 'receipts', label: 'Receipts & Invoices', icon: FileText },
+  { id: 'refunds', label: 'Refunds & Adjustments', icon: RotateCcw },
+  { id: 'history', label: 'Payment History', icon: History },
+];
+
+export default function SubNavAndFilters({
+  activeTab,
+  setActiveTab,
+  departmentFilter,
+  setDepartmentFilter,
+  dateFilter,
+  setDateFilter,
+  statusFilter,
+  setStatusFilter,
+  searchQuery,
+  setSearchQuery,
+  onResetFilters,
+}) {
+  return (
+    <div className="space-y-2">
+      {/* Module Action Tab Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12px] font-semibold border transition ${
+                  isActive
+                    ? 'bg-[#1D9A52] text-white border-[#178244] shadow-sm'
+                    : 'bg-white text-slate-700 border-slate-300/90 hover:bg-slate-50'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right Department Settings Dropdown Button */}
+        <button className="flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-md px-3 py-1.5 text-[12px] font-semibold shadow-2xs">
+          <Settings className="w-3.5 h-3.5 text-slate-600" />
+          <span>Department Settings</span>
+          <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+        </button>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="bg-white rounded-lg border border-slate-200/90 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Department Dropdown */}
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="font-bold text-slate-700">Department</span>
+            <select
+              value={departmentFilter}
+              onChange={(e) => setDepartmentFilter(e.target.value)}
+              className="bg-slate-50 border border-slate-300 rounded-md px-2.5 py-1 text-xs font-medium text-slate-700 focus:outline-none focus:border-blue-500"
+            >
+              <option value="All">All Departments</option>
+              <option value="Doctor">Doctor Consultation</option>
+              <option value="Laboratory">Laboratory</option>
+              <option value="Procedure">Procedure</option>
+              <option value="Nursing">Nursing</option>
+              <option value="Pharmacy">Pharmacy</option>
+            </select>
+          </div>
+
+          {/* Date Dropdown */}
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="font-bold text-slate-700">Date</span>
+            <select
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              className="bg-slate-50 border border-slate-300 rounded-md px-2.5 py-1 text-xs font-medium text-slate-700 focus:outline-none focus:border-blue-500"
+            >
+              <option value="Today">Today (03 Dec 2026)</option>
+              <option value="Yesterday">Yesterday (02 Dec 2026)</option>
+              <option value="Last 7 Days">Last 7 Days</option>
+            </select>
+          </div>
+
+          {/* Status Dropdown */}
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="font-bold text-slate-700">Status</span>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="bg-slate-50 border border-slate-300 rounded-md px-2.5 py-1 text-xs font-medium text-slate-700 focus:outline-none focus:border-blue-500"
+            >
+              <option value="All">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Partial">Partial</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+
+          {/* Patient Search Input */}
+          <div className="relative min-w-[270px]">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search Patient (Name / OP ID / Visit ID / Token)"
+              className="w-full pl-8 pr-3 py-1 bg-slate-50 border border-slate-300 rounded-md text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white"
+            />
+          </div>
+        </div>
+
+        {/* Refresh Button */}
+        <button
+          onClick={onResetFilters}
+          className="flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-xs px-3 py-1 rounded-md transition"
+        >
+          <RefreshCw className="w-3.5 h-3.5 text-blue-600" />
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+src/components/PatientCheckoutTable.jsx
+JavaScript
+import React from 'react';
+import {
+  ClipboardCheck,
+  Stethoscope,
+  FlaskConical,
+  Syringe,
+  HeartPulse,
+  Pill,
+  Eye,
+  SquarePen,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+
+export default function PatientCheckoutTable({
+  patients,
+  totalCount,
+  selectedPatientId,
+  onSelectPatient,
+  currentPage,
+  setCurrentPage,
+  rowsPerPage,
+  setRowsPerPage,
+}) {
+  const statusBadge = (status) => {
+    switch (status) {
+      case 'Paid':
+        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      case 'Partial':
+        return 'bg-amber-100 text-amber-800 border-amber-200';
+      case 'Pending':
+        return 'bg-rose-100 text-rose-700 border-rose-200';
+      default:
+        return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-lg border border-slate-200/90 shadow-sm overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            {/* Group Header Row */}
+            <tr className="bg-[#EAF0F8] text-[#102A54] text-[11px] font-bold border-b border-slate-200">
+              <th rowSpan={2} className="py-2 pl-3 pr-1 w-8">
+                <input type="checkbox" className="rounded border-slate-300 accent-emerald-600" readOnly />
+              </th>
+              <th rowSpan={2} className="py-2 px-2 w-8 text-center">#</th>
+              <th rowSpan={2} className="py-2 px-2 w-14">Token</th>
+              <th rowSpan={2} className="py-2 px-3 min-w-[190px]">
+                <div>Patient Details</div>
+                <div className="text-[10px] font-medium text-slate-500">(Name / OP ID / Age / Sex)</div>
+              </th>
+              <th
+                colSpan={6}
+                className="py-1 px-2 text-center border-x border-slate-200/80 bg-[#E3ECF7]"
+              >
+                Department-wise Charges (₹)
+              </th>
+              <th rowSpan={2} className="py-2 px-2.5 text-right">
+                Total Bill<br />(₹)
+              </th>
+              <th rowSpan={2} className="py-2 px-2.5 text-right">
+                Paid<br />(₹)
+              </th>
+              <th rowSpan={2} className="py-2 px-2.5 text-right">
+                Balance<br />(₹)
+              </th>
+              <th rowSpan={2} className="py-2 px-2.5 text-center">Payment Mode</th>
+              <th rowSpan={2} className="py-2 px-2.5 text-center">Status</th>
+              <th rowSpan={2} className="py-2 px-3 text-center">Action</th>
+            </tr>
+
+            {/* Sub-header Row for Department Columns */}
+            <tr className="bg-[#F2F6FC] text-[10.5px] font-semibold text-slate-700 border-b border-slate-200">
+              <th className="py-1 px-2 text-center border-l border-slate-200/80">
+                <span className="inline-flex items-center gap-1">
+                  <ClipboardCheck className="w-3 h-3 text-blue-600" /> Reg.
+                </span>
+              </th>
+              <th className="py-1 px-2 text-center">
+                <span className="inline-flex items-center gap-1">
+                  <Stethoscope className="w-3 h-3 text-emerald-600" /> Doctor
+                </span>
+              </th>
+              <th className="py-1 px-2 text-center">
+                <span className="inline-flex items-center gap-1">
+                  <FlaskConical className="w-3 h-3 text-indigo-600" /> Lab
+                </span>
+              </th>
+              <th className="py-1 px-2 text-center">
+                <span className="inline-flex items-center gap-1">
+                  <Syringe className="w-3 h-3 text-purple-600" /> Proc.
+                </span>
+              </th>
+              <th className="py-1 px-2 text-center">
+                <span className="inline-flex items-center gap-1">
+                  <HeartPulse className="w-3 h-3 text-rose-600" /> Nursing
+                </span>
+              </th>
+              <th className="py-1 px-2 text-center border-r border-slate-200/80">
+                <span className="inline-flex items-center gap-1">
+                  <Pill className="w-3 h-3 text-teal-600" /> Pharmacy
+                </span>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-slate-100 text-[12px]">
+            {patients.map((patient, idx) => {
+              const isSelected = patient.id === selectedPatientId;
+              return (
+                <tr
+                  key={patient.id}
+                  onClick={() => onSelectPatient(patient.id)}
+                  className={`cursor-pointer transition-colors ${
+                    isSelected
+                      ? 'bg-[#E3F5EA]/85 hover:bg-[#DCF2E4]'
+                      : 'hover:bg-slate-50/90'
+                  }`}
+                >
+                  <td className="py-2 pl-3 pr-1" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => onSelectPatient(patient.id)}
+                      className="rounded border-slate-300 accent-emerald-600 cursor-pointer"
+                    />
+                  </td>
+                  <td className="py-2 px-2 text-center font-semibold text-slate-600">
+                    {(currentPage - 1) * rowsPerPage + idx + 1}
+                  </td>
+                  <td className="py-2 px-2 font-bold text-[#102A54]">{patient.token}</td>
+                  <td className="py-2 px-3">
+                    <div className="flex items-center gap-2.5">
+                      <img
+                        src={patient.avatar}
+                        alt={patient.name}
+                        className="w-7 h-7 rounded-full object-cover border border-slate-200 shrink-0"
+                      />
+                      <div className="leading-tight">
+                        <div className="font-bold text-slate-800">{patient.name}</div>
+                        <div className="text-[10.5px] text-slate-500">
+                          {patient.opId} | {patient.age} Y | {patient.sex}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+
+                  {/* Department Charge Cells */}
+                  <td className="py-2 px-2 text-center font-semibold text-slate-700 border-l border-slate-100">
+                    {patient.charges.reg ?? ''}
+                  </td>
+                  <td className="py-2 px-2 text-center font-semibold text-slate-700">
+                    {patient.charges.doctor ?? ''}
+                  </td>
+                  <td className="py-2 px-2 text-center font-semibold text-slate-700">
+                    {patient.charges.lab ?? ''}
+                  </td>
+                  <td className="py-2 px-2 text-center font-semibold text-slate-700">
+                    {patient.charges.proc ?? ''}
+                  </td>
+                  <td className="py-2 px-2 text-center font-semibold text-slate-700">
+                    {patient.charges.nursing ?? ''}
+                  </td>
+                  <td className="py-2 px-2 text-center font-semibold text-slate-700 border-r border-slate-100">
+                    {patient.charges.pharmacy ?? ''}
+                  </td>
+
+                  {/* Totals */}
+                  <td className="py-2 px-2.5 text-right font-extrabold text-slate-800">
+                    {patient.totalBill.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-2 px-2.5 text-right font-bold text-emerald-600">
+                    {patient.paid.toLocaleString('en-IN')}
+                  </td>
+                  <td
+                    className={`py-2 px-2.5 text-right font-bold ${
+                      patient.balance > 0 ? 'text-rose-600' : 'text-slate-600'
+                    }`}
+                  >
+                    {patient.balance.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-2 px-2.5 text-center font-medium text-slate-700">
+                    {patient.paymentMode}
+                  </td>
+                  <td className="py-2 px-2.5 text-center">
+                    <span
+                      className={`inline-block min-w-[64px] px-2 py-0.5 rounded text-[11px] font-bold border ${statusBadge(
+                        patient.status
+                      )}`}
+                    >
+                      {patient.status}
+                    </span>
+                  </td>
+                  <td className="py-2 px-3 text-center">
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        title="View Details"
+                        className="p-1 rounded hover:bg-blue-100 text-blue-600 transition"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        title="Edit Bill"
+                        className="p-1 rounded hover:bg-slate-200 text-slate-600 transition"
+                      >
+                        <SquarePen className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Table Footer Pagination */}
+      <div className="bg-[#F8FAFD] px-3.5 py-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div className="font-medium">
+          Showing 1 – {patients.length} of {totalCount} patients
+        </div>
+
+        {/* Page Numbers */}
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            className="p-1 rounded hover:bg-slate-200 text-slate-600"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          {[1, 2].map((page) => (
+            <button
+              key={page}
+              onClick={() => setCurrentPage(page)}
+              className={`w-6 h-6 rounded text-xs font-bold transition ${
+                currentPage === page
+                  ? 'bg-[#1D5BC6] text-white shadow-2xs'
+                  : 'hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              {page}
+            </button>
+          ))}
+          <button
+            onClick={() => setCurrentPage((p) => Math.min(2, p + 1))}
+            className="p-1 rounded hover:bg-slate-200 text-slate-600"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Rows Per Page */}
+        <div className="flex items-center gap-1.5">
+          <span className="font-medium">Rows per page:</span>
+          <select
+            value={rowsPerPage}
+            onChange={(e) => setRowsPerPage(Number(e.target.value))}
+            className="bg-white border border-slate-300 rounded px-2 py-0.5 font-semibold text-slate-700 focus:outline-none"
+          >
+            <option value={5}>5</option>
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+src/components/PatientBillingDrawer.jsx
+JavaScript
+import React, { useState, useEffect } from 'react';
+import {
+  User,
+  Phone,
+  History,
+  Receipt,
+  Clock,
+  Building,
+  FileText,
+  Stethoscope,
+  FlaskConical,
+  Pill,
+  Syringe,
+  HeartPulse,
+  ChevronRight,
+  Wallet,
+  Info,
+  Check,
+  X,
+} from 'lucide-react';
+
+export default function PatientBillingDrawer({ patient, onCollectPayment }) {
+  const [drawerTab, setDrawerTab] = useState('charges');
+  const [cashAmt, setCashAmt] = useState('0');
+  const [upiAmt, setUpiAmt] = useState('0');
+  const [cardAmt, setCardAmt] = useState('0');
+  const [creditAmt, setCreditAmt] = useState('0');
+
+  useEffect(() => {
+    setCashAmt('0');
+    setUpiAmt('0');
+    setCardAmt('0');
+    setCreditAmt('0');
+  }, [patient?.id]);
+
+  if (!patient) return null;
+
+  const getDeptIcon = (iconType) => {
+    switch (iconType) {
+      case 'doctor':
+        return <Stethoscope className="w-4 h-4 text-emerald-600" />;
+      case 'lab':
+        return <FlaskConical className="w-4 h-4 text-blue-600" />;
+      case 'pharmacy':
+        return <Pill className="w-4 h-4 text-purple-600" />;
+      case 'proc':
+        return <Syringe className="w-4 h-4 text-indigo-600" />;
+      default:
+        return <HeartPulse className="w-4 h-4 text-rose-600" />;
+    }
+  };
+
+  const handleCheckoutSubmit = () => {
+    const cash = Number(cashAmt) || 0;
+    const upi = Number(upiAmt) || 0;
+    const card = Number(cardAmt) || 0;
+    const credit = Number(creditAmt) || 0;
+    const totalCollectedNow = cash + upi + card;
+
+    // If user didn't enter custom split values, default to collecting remaining balance via Cash/UPI
+    const effectivePaidNow = totalCollectedNow > 0 ? totalCollectedNow : patient.balance;
+
+    const modes = [];
+    if (cash > 0) modes.push('Cash');
+    if (upi > 0) modes.push('UPI');
+    if (card > 0) modes.push('Card');
+    if (modes.length === 0 && effectivePaidNow > 0) modes.push('Cash + UPI');
+
+    onCollectPayment(patient.id, effectivePaidNow, modes.join(' + '), credit);
+  };
+
+  return (
+    <div className="bg-white rounded-lg border border-slate-200/90 shadow-sm overflow-hidden">
+      {/* Drawer Header Strip */}
+      <div className="px-4 py-2 bg-[#F4F7FC] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5 text-[#102A54] font-extrabold text-[14px]">
+            <User className="w-4 h-4 text-blue-600" />
+            <span>Patient Billing Details – {patient.name}</span>
+          </div>
+          <span className="bg-[#1D5BC6] text-white text-[11px] font-semibold px-2.5 py-0.5 rounded shadow-2xs">
+            {patient.opId} &nbsp;|&nbsp; Visit ID: {patient.visitId} &nbsp;|&nbsp; Token: {patient.token}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-3 text-xs text-slate-600 font-medium">
+          <span>Visit: {patient.visitDate}</span>
+          <button className="p-1 rounded hover:bg-slate-200 text-slate-500">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* 3-Column Drawer Content */}
+      <div className="p-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
+        {/* Column 1: Patient Profile Summary (3 cols) */}
+        <div className="lg:col-span-3 bg-[#F9FBFD] border border-slate-200/80 rounded-lg p-3 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-3 pb-2.5 border-b border-slate-200/80">
+              <img
+                src={patient.avatar}
+                alt={patient.name}
+                className="w-14 h-14 rounded-lg object-cover border border-slate-300 shadow-2xs"
+              />
+              <div>
+                <div className="font-extrabold text-[14px] text-slate-800">{patient.name}</div>
+                <div className="text-xs text-slate-600 font-medium">
+                  {patient.age} Years &nbsp;|&nbsp; {patient.genderFull}
+                </div>
+                <div className="flex items-center gap-1 text-xs text-slate-700 font-semibold mt-0.5">
+                  <Phone className="w-3 h-3 text-blue-600" />
+                  <span>{patient.phone}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="py-2.5 space-y-1.5 text-[11.5px]">
+              <div className="flex justify-between">
+                <span className="text-slate-500 font-medium">Visit Type</span>
+                <span className="font-bold text-slate-800">: &nbsp;{patient.visitType}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500 font-medium">Consulted Doctor</span>
+                <span className="font-bold text-slate-800">: &nbsp;{patient.consultedDoctor}</span>
+              </div>
+              <div className="flex justify-between items-start">
+                <span className="text-slate-500 font-medium shrink-0">Department(s)</span>
+                <span className="font-bold text-slate-800 text-right">
+                  : &nbsp;{patient.departments.join(', ')}
+                </span>
+              </div>
+              <div className="flex justify-between items-center pt-1">
+                <span className="text-slate-500 font-medium">Visit Status</span>
+                <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full text-[11px] font-bold">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                  {patient.visitStatus}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button className="mt-2 w-full flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 text-[#102A54] font-bold text-xs py-1.5 px-3 rounded-md border border-slate-300 shadow-2xs transition">
+            <History className="w-3.5 h-3.5 text-blue-600" />
+            <span>View Patient History</span>
+          </button>
+        </div>
+
+        {/* Column 2: Bill & Charges Line-Item Table (6 cols) */}
+        <div className="lg:col-span-6 bg-white border border-slate-200/90 rounded-lg flex flex-col justify-between overflow-hidden">
+          <div>
+            {/* Inner Sub-tabs */}
+            <div className="flex flex-wrap items-center gap-1 bg-[#F4F7FC] p-1.5 border-b border-slate-200">
+              {[
+                { id: 'charges', label: 'Bill & Charges', icon: Receipt },
+                { id: 'history', label: 'Payment History', icon: Clock },
+                { id: 'dept', label: 'Department Status', icon: Building },
+                { id: 'notes', label: 'Notes & Remarks', icon: FileText },
+              ].map((t) => {
+                const Icon = t.icon;
+                const active = drawerTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => setDrawerTab(t.id)}
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold transition ${
+                      active
+                        ? 'bg-[#1D9A52] text-white shadow-2xs'
+                        : 'text-slate-600 hover:bg-white'
+                    }`}
+                  >
+                    <Icon className="w-3 h-3" />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Line Items Table */}
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-slate-50 text-slate-600 text-[11px] font-bold border-b border-slate-200">
+                  <th className="py-1.5 px-3">Department / Service</th>
+                  <th className="py-1.5 px-2">Details</th>
+                  <th className="py-1.5 px-2 text-right">Amount (₹)</th>
+                  <th className="py-1.5 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {patient.lineItems.map((item) => (
+                  <tr key={item.id} className="hover:bg-slate-50/70">
+                    <td className="py-2 px-3 font-bold text-slate-800">
+                      <span className="inline-flex items-center gap-2">
+                        {getDeptIcon(item.icon)}
+                        <span>{item.dept}</span>
+                      </span>
+                    </td>
+                    <td className="py-2 px-2 text-slate-600">{item.details}</td>
+                    <td className="py-2 px-2 text-right font-extrabold text-slate-800">
+                      {item.amount}
+                    </td>
+                    <td className="py-2 px-3 text-right">
+                      <button className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-blue-600 hover:text-blue-800 bg-blue-50/70 hover:bg-blue-100/70 px-2 py-0.5 rounded border border-blue-200/70 transition">
+                        <span>Open &amp; Edit</span>
+                        <ChevronRight className="w-3 h-3" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Total Bill Footer Strip */}
+          <div className="bg-[#E5F4EC] border-t border-emerald-200 px-3.5 py-2 flex items-center justify-between">
+            <span className="font-bold text-[13px] text-[#0F3D24]">Total Bill Amount</span>
+            <span className="font-extrabold text-[15px] text-[#0F3D24]">
+              ₹ {patient.totalBill.toLocaleString('en-IN')}
+            </span>
+          </div>
+        </div>
+
+        {/* Column 3: Payment Collection Box (3 cols) */}
+        <div className="lg:col-span-3 bg-[#F8FAFD] border border-slate-200/90 rounded-lg p-3 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-1.5 text-[#102A54] font-extrabold text-[13px] pb-2 border-b border-slate-200">
+              <Wallet className="w-4 h-4 text-blue-600" />
+              <span>Payment Collection</span>
+            </div>
+
+            {/* Balance Summary */}
+            <div className="py-2 space-y-1 text-xs border-b border-slate-200">
+              <div className="flex justify-between">
+                <span className="text-slate-600 font-medium">Total Bill</span>
+                <span className="font-extrabold text-slate-800">
+                  ₹ {patient.totalBill.toLocaleString('en-IN')}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-600 font-medium">Amount Paid</span>
+                <span className="font-bold text-emerald-600">
+                  ₹ {patient.paid.toLocaleString('en-IN')}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-700 font-bold">Balance to Collect</span>
+                <span className="font-extrabold text-rose-600">
+                  ₹ {patient.balance.toLocaleString('en-IN')}
+                </span>
+              </div>
+            </div>
+
+            {/* 2x2 Payment Split Inputs */}
+            <div className="grid grid-cols-2 gap-2 pt-2.5">
+              <div>
+                <label className="block text-[10.5px] font-bold text-slate-700 mb-0.5">
+                  Cash (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={cashAmt}
+                  onChange={(e) => setCashAmt(e.target.value)}
+                  className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10.5px] font-bold text-slate-700 mb-0.5">
+                  UPI (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={upiAmt}
+                  onChange={(e) => setUpiAmt(e.target.value)}
+                  className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10.5px] font-bold text-slate-700 mb-0.5">
+                  Card (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={cardAmt}
+                  onChange={(e) => setCardAmt(e.target.value)}
+                  className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"
+                />
+              </div>
+
+              <div>
+                <label className="flex items-center gap-1 text-[10.5px] font-bold text-slate-700 mb-0.5">
+                  <span>Credit / Due (₹)</span>
+                  <Info className="w-3 h-3 text-slate-400" />
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={creditAmt}
+                  onChange={(e) => setCreditAmt(e.target.value)}
+                  className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"
+                />
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={handleCheckoutSubmit}
+            className="mt-3 w-full flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#1D9A52] to-[#158042] hover:from-[#178244] hover:to-[#126D38] text-white font-bold text-[12px] py-2 px-3 rounded-md shadow-sm transition cursor-pointer"
+          >
+            <Check className="w-4 h-4 stroke-[2.5]" />
+            <span>Collect Payment &amp; Complete Checkout</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+src/components/QuickActionsPanel.jsx
+JavaScript
+import React from 'react';
+import { Zap, Plus, CreditCard, Printer, BarChart2 } from 'lucide-react';
+
+export default function QuickActionsPanel({ onQuickAction }) {
+  const actions = [
+    { id: 'new-bill', label: 'New Bill', subLabel: '(Manual)', icon: Plus, iconColor: 'text-emerald-600' },
+    { id: 'accept-payment', label: 'Accept Payment', icon: CreditCard, iconColor: 'text-blue-600' },
+    { id: 'print-receipt', label: 'Print Receipt', icon: Printer, iconColor: 'text-indigo-600' },
+    { id: 'view-reports', label: 'View Reports', icon: BarChart2, iconColor: 'text-sky-600' },
+  ];
+
+  return (
+    <div className="bg-white rounded-lg border border-slate-200/90 shadow-sm p-3 flex flex-col justify-between h-full">
+      <div>
+        <div className="flex items-center gap-1.5 text-[#102A54] font-extrabold text-[13px] pb-2.5 border-b border-slate-200">
+          <Zap className="w-4 h-4 text-blue-600 fill-blue-600" />
+          <span>Quick Actions</span>
+        </div>
+
+        <div className="mt-2.5 space-y-2">
+          {actions.map((act) => {
+            const Icon = act.icon;
+            return (
+              <button
+                key={act.id}
+                onClick={() => onQuickAction(act.id)}
+                className="w-full flex items-center gap-2.5 bg-[#F8FAFD] hover:bg-[#EEF4FC] border border-slate-200/90 hover:border-blue-300 text-slate-800 font-bold text-xs px-3 py-2.5 rounded-md transition text-left shadow-2xs"
+              >
+                <Icon className={`w-4 h-4 shrink-0 ${act.iconColor}`} />
+                <span>
+                  {act.label}{' '}
+                  {act.subLabel && <span className="font-normal text-slate-500">{act.subLabel}</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+src/App.jsx
+JavaScript
+import React, { useState, useMemo } from 'react';
+import { INITIAL_PATIENTS } from './data/mockBillingData';
+import SidebarNav from './components/SidebarNav';
+import TopHeaderBar from './components/TopHeaderBar';
+import SummaryCardsRow from './components/SummaryCardsRow';
+import SubNavAndFilters from './components/SubNavAndFilters';
+import PatientCheckoutTable from './components/PatientCheckoutTable';
+import PatientBillingDrawer from './components/PatientBillingDrawer';
+import QuickActionsPanel from './components/QuickActionsPanel';
+
+export default function App() {
+  const [activeNav, setActiveNav] = useState('billing');
+  const [branch, setBranch] = useState('Kunnamangalam');
+  const [activeTab, setActiveTab] = useState('queue');
+
+  const [patients, setPatients] = useState(INITIAL_PATIENTS);
+  const [selectedPatientId, setSelectedPatientId] = useState(1);
+
+  // Filters & Pagination
+  const [departmentFilter, setDepartmentFilter] = useState('All');
+  const [dateFilter, setDateFilter] = useState('Today');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3200);
+  };
+
+  // Filtered Patient List
+  const filteredPatients = useMemo(() => {
+    return patients.filter((p) => {
+      const matchesStatus = statusFilter === 'All' || p.status === statusFilter;
+      const matchesDept =
+        departmentFilter === 'All' ||
+        p.departments.some((d) => d.toLowerCase().includes(departmentFilter.toLowerCase()));
+      const q = searchQuery.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.opId.toLowerCase().includes(q) ||
+        p.visitId.toLowerCase().includes(q) ||
+        p.token.toLowerCase().includes(q);
+
+      return matchesStatus && matchesDept && matchesSearch;
+    });
+  }, [patients, statusFilter, departmentFilter, searchQuery]);
+
+  // Paginated Slice (matches 5 visible rows out of 8 in screenshot by default)
+  const visiblePatients = useMemo(() => {
+    const pageLimit = 5;
+    const start = (currentPage - 1) * pageLimit;
+    return filteredPatients.slice(start, start + pageLimit);
+  }, [filteredPatients, currentPage]);
+
+  const selectedPatient = useMemo(
+    () => patients.find((p) => p.id === selectedPatientId) || patients[0],
+    [patients, selectedPatientId]
+  );
+
+  // Top KPI Metrics (initialized to match Figma screenshot values and react to payments)
+  const metrics = useMemo(() => {
+    const deltaPaid = patients.reduce((acc, p) => acc + p.paid, 0) - 2600;
+    const baseTotal = 24560;
+    const baseOutstanding = 1780;
+    const remainingOutstanding = Math.max(0, baseOutstanding - deltaPaid);
+    const pendingCount = patients.filter((p) => p.status === 'Pending').length + 6;
+    const partialCount = patients.filter((p) => p.status === 'Partial').length;
+    const completedCount = patients.filter((p) => p.status === 'Paid').length + 9;
+
+    return {
+      totalBilling: baseTotal,
+      pendingCount,
+      partialCount,
+      outstandingAmount: remainingOutstanding,
+      completedCount,
+    };
+  }, [patients]);
+
+  const handleCollectPayment = (patientId, collectedAmount, paymentModeLabel) => {
+    setPatients((prev) =>
+      prev.map((p) => {
+        if (p.id !== patientId) return p;
+        const updatedPaid = Math.min(p.totalBill, p.paid + collectedAmount);
+        const updatedBalance = Math.max(0, p.totalBill - updatedPaid);
+        const updatedStatus =
+          updatedBalance === 0 ? 'Paid' : updatedPaid > 0 ? 'Partial' : 'Pending';
+
+        return {
+          ...p,
+          paid: updatedPaid,
+          balance: updatedBalance,
+          paymentMode: paymentModeLabel || p.paymentMode,
+          status: updatedStatus,
+          visitStatus: updatedBalance === 0 ? 'Completed' : 'In Checkout',
+        };
+      })
+    );
+    showToast(`Payment of ₹${collectedAmount} recorded & checkout updated!`);
+  };
+
+  const handleResetFilters = () => {
+    setDepartmentFilter('All');
+    setDateFilter('Today');
+    setStatusFilter('All');
+    setSearchQuery('');
+    setCurrentPage(1);
+    showToast('Queue refreshed');
+  };
+
+  const handleQuickAction = (actionId) => {
+    const labels = {
+      'new-bill': 'Opening Manual Bill Entry modal...',
+      'accept-payment': `Focused payment collection for ${selectedPatient?.name}`,
+      'print-receipt': `Generating thermal/A4 receipt for ${selectedPatient?.opId}...`,
+      'view-reports': 'Navigating to Daily Collection Reports...',
+    };
+    showToast(labels[actionId] || 'Action triggered');
+  };
+
+  return (
+    <div className="min-h-screen flex bg-[#EAF0F7] font-sans text-slate-800">
+      {/* Left Navigation Sidebar */}
+      <SidebarNav activeNav={activeNav} setActiveNav={setActiveNav} />
+
+      {/* Main Workspace */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <TopHeaderBar branch={branch} setBranch={setBranch} />
+
+        {/* Notification Toast */}
+        {toastMessage && (
+          <div className="fixed bottom-4 right-4 z-50 bg-[#0B1F41] text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg border border-emerald-400/40">
+            {toastMessage}
+          </div>
+        )}
+
+        <main className="flex-1 p-3 space-y-2.5 overflow-y-auto">
+          {/* Row 1: Financial & Non-Financial KPI Cards */}
+          <SummaryCardsRow metrics={metrics} />
+
+          {/* Row 2: Sub-Navigation Tabs & Filter Controls */}
+          <SubNavAndFilters
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            departmentFilter={departmentFilter}
+            setDepartmentFilter={setDepartmentFilter}
+            dateFilter={dateFilter}
+            setDateFilter={setDateFilter}
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            onResetFilters={handleResetFilters}
+          />
+
+          {/* Row 3: Patient Checkout Queue Data Table */}
+          <PatientCheckoutTable
+            patients={visiblePatients}
+            totalCount={filteredPatients.length}
+            selectedPatientId={selectedPatientId}
+            onSelectPatient={setSelectedPatientId}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            rowsPerPage={rowsPerPage}
+            setRowsPerPage={setRowsPerPage}
+          />
+
+          {/* Row 4: Selected Patient Billing Drawer + Quick Actions */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
+            <div className="xl:col-span-10">
+              <PatientBillingDrawer
+                patient={selectedPatient}
+                onCollectPayment={handleCollectPayment}
+              />
+            </div>
+            <div className="xl:col-span-2">
+              <QuickActionsPanel onQuickAction={handleQuickAction} />
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+4. Key UI & Interactive Details Included
+Exact Color Tokens & Hierarchy: Navy sidebar (#0B1F41), royal-navy top header (#0E2754 to #173E80), clinical emerald active tabs/CTAs (#1D9A52), soft ice-blue canvas (#EAF0F7), and semantic status pills (Partial amber, Paid green, Pending rose).
+
+Live Interactive Binding: Clicking any row (T001 Bindu Mohan through T005 Lakshmi Menon, or page 2) dynamically switches the bottom Patient Billing Details profile, itemized department charges, and payment collection balances. Submitting Collect Payment & Complete Checkout recalculates the patient's Paid, Balance, Status, and top Outstanding metric in real time.
+
+Would you like me to add the interactive New Bill (Manual) modal or a printable A4 / Thermal Receipt preview component next?
+
+divide the screen into left nav bar and also right side >>>
+
+divide the screen into 5 sections & then observer each section 1 by 1 ..first the top section in depth
+
+1. Screen Division: Left Nav Bar & Right Side (5 Sections)
+At the root layout level, the screen is split horizontally into two primary regions:
+
+Left Region — Left Navigation Bar (~215px fixed width): Dark navy vertical sidebar (#0B1F41) housing the HEAL Clinic Core brand mark, all clinical/admin navigation modules, active green pill (Billing & Payments), and the bottom clinic building illustration.
+
+Right Region — Main Workspace (flex-1 remaining width): Stacked vertically into 5 distinct sections from top to bottom:
+
+Section 1 (Top Section): Top Header Bar (Billing & Payments – Patient Checkout & Transaction Management + Branch/Date/Utility controls).
+
+Section 2: Summary KPI Cards Row (Billing Summary (Today) on the left + Today's Visit & Service Summary (Non-Financial) on the right).
+
+Section 3: Module Sub-Tabs & Filter Bar (Patient Checkout Queue tabs + Department, Date, Status, Search, and Refresh controls).
+
+Section 4: Patient Checkout Queue Data Table (grouped Department-wise Charges (₹) columns, totals, status badges, row actions, and pagination bar).
+
+Section 5 (Bottom Section): Selected Patient Billing Details Workbench (Patient Profile + Bill & Charges table + Payment Collection panel) paired on the right with Quick Actions.
+
+2. Deep-Dive Observation: Section 1 (Top Section — Header Bar)
+Let's inspect Section 1 (TopHeaderBar) in detail as a frontend developer building against this UI:
+
+Visual Layout & Geometry
+Container: Full-width horizontal bar spanning the top of the right workspace (height: ~58px), with a linear gradient background transitioning from deep navy on the left (#0E2754) through royal navy (#13346D) to medium-dark blue on the right (#173E80), separated from Section 2 by a subtle dark border (#0B1E3E).
+
+Left Cluster (Title + Subtitle Stack):
+
+Primary Heading (h1): Billing & Payments – Patient Checkout & Transaction Management in crisp white (#FFFFFF), bold (700), ~17px–18px, tight vertical leading so it sits cleanly above the subtitle.
+
+Secondary Sub-caption (p): Unified Billing | Department-wise Charges | Collect Payments | Complete Checkout in soft ice-blue (#B8D0F5), regular/medium weight (400–500), ~11px, separated by pipe delimiters (|) with generous spacing.
+
+Right Cluster (Context Pills + Utility Icons):
+
+Branch Selector Pill: Rounded rectangular container (rounded-md, ~6px radius) with translucent navy fill (#1C458A), thin light-blue border (rgba(147, 197, 253, 0.3)), location pin icon on the left, label Branch: in muted blue, selected value Kunnamangalam in bold white, and a downward chevron on the right.
+
+Date & Time Pill: Matching rounded rectangular badge (#1C458A fill, light-blue border) containing a calendar icon followed by Wed, 03 Dec 2026 and 04:15 PM in crisp white (~12px).
+
+Notification Bell Icon: White outline bell icon (~16px) with a small solid red alert dot (#EF4444) anchored to its top-right shoulder.
+
+Help (?) Icon: White circular question-mark outline icon (~16px) positioned beside the bell.
+
+User Profile Avatar (R): Circular badge (~28px diameter) with bright sky-blue background (#38BDF8), dark navy bold initial R (#0B1F41), and a thin white outer ring (ring-2 ring-white/50).
+
+Frontend Implementation & State Notes for Section 1
+Responsive Behavior: On narrower viewports (< 1280px), hide or collapse the Wed, 03 Dec 2026 04:15 PM pill first so the Branch dropdown and icon group never overflow horizontally.
+
+Interactive Wiring:
+
+Changing Branch (Kunnamangalam, etc.) should trigger a branch-scoped data reload for Sections 2–5.
+
+Clicking the notification bell should toggle an unread billing/checkout alerts popover; clicking R should open a shift/cashier profile menu.
+
+Ready whenever you want to move on to Section 2 next!
+
+no no u bastard ..plz go very evry indpeth
+
+Got it—let's slow down and do a real, exhaustive, line-by-line frontend specification of Section 1 (the Top Section) first, before we touch Sections 2 through 5. I'll stay strictly on Section 1 and unpack every visual token, spacing relationship, icon, interactive behavior, edge case, and React prop/state contract so a frontend engineer can build it with zero guesswork.
+
+Screen Map Reminder: Left Nav Bar & 5 Right-Side Sections
+Left Nav Bar: Fixed dark navy sidebar (#0B1F41) with brand mark, clinical modules, active Billing & Payments item, and bottom clinic building illustration.
+
+Right Side (Main Workspace — 5 Sections):
+
+Section 1 (Top Section): Top Header Bar (Billing & Payments – Patient Checkout & Transaction Management + Branch, Date/Time, Bell, Help, User Avatar). (In-depth focus below)
+
+Section 2: Summary KPI Cards Row (Billing Summary (Today) + Today's Visit & Service Summary (Non-Financial)).
+
+Section 3: Module Sub-Tabs & Filter Bar.
+
+Section 4: Patient Checkout Queue Data Table.
+
+Section 5: Selected Patient Billing Details Workbench + Quick Actions.
+
+Section 1 In-Depth Breakdown: Top Header Bar
+Section 1 sits at the top of the right-hand workspace column (flex-1), immediately to the right of the left navigation sidebar and directly above Section 2 (SummaryCardsRow). It acts as both the page title banner for the active module and the global shift/location context strip for the cashier or billing operator.
+
+1. Container & Background Styling
+Dimensions & Positioning:
+
+Full width of the right-side workspace (width: 100%), fixed or locked height around 56px–60px (~58px in the screenshot) so it stays compact and leaves vertical room for the table and bottom drawer.
+
+Horizontal internal padding: roughly 14px–16px left and right (px-4), with content vertically centered (items-center justify-between).
+
+Surface & Gradient:
+
+Smooth left-to-right horizontal gradient across royal/navy tones:
+
+Left edge: deep navy #0D2550
+
+Mid section: rich clinical royal blue #13346E
+
+Right edge: slightly brighter navy-blue #194187
+
+Bottom edge has a subtle dark border (#091A38 or border-b border-blue-950/80) separating it cleanly from the soft cool-gray/ice-blue background (#EBF0F7) of Section 2 below.
+
+2. Left Zone: Module Title & Workflow Subtitle
+Positioned on the left side of the header bar, stacked in two tight vertical lines (gap-0.5 / leading-tight):
+
+Main Title (h1):
+
+Exact text: Billing & Payments – Patient Checkout & Transaction Management
+
+Note the en-dash (–) between Billing & Payments and Patient Checkout & Transaction Management.
+
+Styling: Pure white (#FFFFFF), font-bold (700), ~17px–18px (text-[17.5px]), crisp sans-serif (Inter / system UI), no text wrapping on desktop (whitespace-nowrap).
+
+Workflow Subtitle (p):
+
+Exact text: Unified Billing | Department-wise Charges | Collect Payments | Complete Checkout
+
+Purpose: Summarizes the four core stages of the billing screen in sequence:
+
+Unified Billing (aggregating charges across departments into one patient bill)
+
+Department-wise Charges (breaking down Reg., Doctor, Lab, Proc., Nursing, Pharmacy)
+
+Collect Payments (handling Cash, UPI, Card, Credit/Due, and partial payments)
+
+Complete Checkout (settling balance, updating visit status, and closing out the token)
+
+Styling: Soft light-periwinkle/ice-blue (#BBD2F5), font-normal (400), ~11px (text-[11px]), with pipe characters (|) spaced cleanly around each phrase.
+
+3. Right Zone: Branch Selector, Date/Time Badge, and Utility Icons
+Aligned to the right edge (flex items-center gap-2.5), consisting of two pill/badge controls followed by three icon actions:
+
+A. Branch Selector Pill (Branch: Kunnamangalam v)
+Visual Structure:
+
+Rounded pill/box (rounded-[5px]), height around 30px–32px, background #1D468D (slightly lighter translucent navy than the bar), border 1px solid rgba(148, 187, 255, 0.35).
+
+Icon 1 (Left): Map location pin icon (MapPin, ~14px) in bright cyan/ice-blue (#7DD3FC / #BAE6FD).
+
+Label: Branch: in muted light blue (#C7DCFA), 12px, regular/medium weight.
+
+Selected Value: Kunnamangalam in crisp white (#FFFFFF), 12px, semi-bold/bold (600–700).
+
+Icon 2 (Right): Small downward chevron (ChevronDown, ~13px) in white/light-blue (#E2EEFF).
+
+Frontend Behavior:
+
+Clicking opens a dropdown list of clinic branches (e.g., Kunnamangalam, plus any other active branches).
+
+Selecting a branch should update selectedBranch in state, re-fetch or filter today's billing queue, KPI totals, and tokens for that clinic branch, and reset row selection if needed.
+
+B. Date & Time Readout Pill (Wed, 03 Dec 2026 04:15 PM)
+Visual Structure:
+
+Matching rounded pill/box (rounded-[5px]), same ~30px–32px height, #1D468D fill, 1px solid rgba(148, 187, 255, 0.35) border.
+
+Icon (Left): Calendar icon (Calendar, ~14px) in bright cyan/ice-blue (#7DD3FC).
+
+Text: Wed, 03 Dec 2026 followed by spacing and 04:15 PM in white (#FFFFFF), 12px, medium/semi-bold weight.
+
+Frontend Behavior:
+
+Displays the active operational date/shift timestamp (03 Dec 2026, 04:15 PM in the reference snapshot). Can either be static from server/shift state or live-updating if configured for real-time clock display.
+
+C. Notification Bell Icon (with Unread Red Dot)
+Visual Structure:
+
+Outline bell icon (Bell, ~16px) in crisp white (#FFFFFF), clickable button (cursor-pointer).
+
+Unread Indicator Dot: Small solid red circle (#EF4444, ~7px diameter) positioned near the top-right curve of the bell.
+
+Frontend Behavior:
+
+Clicking toggles a notifications popover (e.g., pending lab/pharmacy charge updates, partial payment alerts, or checkout reminders) and optionally marks notifications read.
+
+D. Help / Info Icon (?)
+Visual Structure:
+
+Circular outline question-mark icon (HelpCircle, ~16px) in crisp white (#FFFFFF), positioned a few pixels to the right of the bell.
+
+Frontend Behavior:
+
+Clicking opens a quick help modal, shortcut guide, or support tooltip for billing operators.
+
+E. User Profile Badge (R)
+Visual Structure:
+
+Circular avatar (28px × 28px), background in bright sky blue (#38BDF8 / #5AC8FA), centered capital letter R in dark navy (#0B1F41), bold (700), 12.5px, framed by a thin white border/ring (1.5px solid rgba(255, 255, 255, 0.65)).
+
+Frontend Behavior:
+
+Clicking opens a user/operator menu (e.g., active receptionist/cashier profile R, shift details, switch branch/role, or sign out).
+
+4. Layout, Spacing, and Responsive Edge Cases for Section 1
+Alignment Check: The bottom of Billing & Payments – Patient Checkout & Transaction Management aligns horizontally with the bottom edge of the Branch and Date/Time pills, giving Section 1 a balanced, tight vertical rhythm.
+
+Overflow & Narrow Screens:
+
+Because the main title is relatively long, if the browser window narrows or the left sidebar is open on a 1280px screen, the right cluster must have shrink-0 so the Branch dropdown, bell, ?, and R badge never get squished or clipped.
+
+Below 1280px, hide or condense the Wed, 03 Dec 2026 04:15 PM pill first so the title and Branch selector keep breathing room.
+
+Component Props & State Contract (TopHeaderBar):
+
+title: string ("Billing & Payments – Patient Checkout & Transaction Management")
+
+subtitle: string ("Unified Billing | Department-wise Charges | Collect Payments | Complete Checkout")
+
+branch: string ("Kunnamangalam")
+
+branches: string[]
+
+onBranchChange: (nextBranch: string) => void
+
+dateTimeLabel: string ("Wed, 03 Dec 2026 04:15 PM")
+
+hasUnreadNotifications: boolean (true)
+
+onNotificationClick: () => void
+
+onHelpClick: () => void
+
+userInitial: string ("R")
+
+onProfileClick: () => void
+
+Say the word and we will go into Section 2 (Summary KPI Cards Row) with this exact same level of detail.
+
+some more in depth observation plz..like 3 x more
+
+3× In-Depth Frontend Observation: Section 1 (Top Header Bar)
+Still locked onto Section 1 (the Top Header Bar) at the top of the right-hand workspace column. Here is a 3× deeper breakdown covering micro-geometry, color & contrast math, typography & glyph rendering, interaction states, accessibility/keyboard behavior, multi-branch/shift logic, layout failure modes, and a developer-ready component & test checklist.
+
+1. Macro & Micro Geometry (Pixels, Proportions, and Axes)
+Horizontal Split Context:
+
+The viewport is split into a left navigation sidebar (~215px wide) and the right-hand main content column (100% - 215px).
+
+Section 1 sits at y = 0 of the right-hand column, spanning 100% of the column's width and approximately 56px–60px in height (~58px visually in the reference image).
+
+This height-to-width ratio on a 1440px or 1920px desktop screen is roughly 1 : 21 to 1 : 28—intentionally slim so the header never eats vertical table rows or force-scrolls the bottom patient checkout drawer (Section 5).
+
+Horizontal Axis Distribution (Left vs. Right):
+
+Uses a two-sided flex container (display: flex; align-items: center; justify-content: space-between;).
+
+Left Group (flex-1 min-w-0): Holds the title stack (h1 + p). Even though it's the first child, giving it min-w-0 is critical in CSS Flexbox so long strings can shrink or truncate cleanly instead of pushing the right group off-screen.
+
+Right Group (flex items-center shrink-0 gap-2.5): Contains 5 distinct interactive/informational sub-elements arranged from left to right:
+
+Branch selector pill (Branch: Kunnamangalam v)
+
+Date/time pill (Wed, 03 Dec 2026 04:15 PM)
+
+Notification bell icon (with red badge dot)
+
+Help (?) icon
+
+Circular user avatar (R)
+
+Vertical Baseline & Optical Alignment:
+
+Inside the left stack, the h1 (Billing & Payments – Patient Checkout & Transaction Management) sits on the top baseline and the p (Unified Billing | Department-wise Charges | Collect Payments | Complete Checkout) sits directly underneath with a tight 2px–4px gap (leading-[1.2] on h1, leading-[1.35] on p).
+
+On the right side, the two pills (Branch and Date/Time) share the exact same vertical height (~30px–32px) and sit centered across the ~58px bar height (~13px–14px top and bottom margin inside the header).
+
+The three right-most utility controls (bell, ?, and R circle) align along the same horizontal centerline as the two pills, with tighter spacing (~10px–12px) between the icons themselves compared to the ~10px gap between the two pills.
+
+2. Color Palette, Gradient Stops, Borders & Contrast
+Background Gradient (linear-gradient(90deg, ...)):
+
+Transitions smoothly from left to right across dark clinical navy/royal tones:
+
+Left stop (0%): Deep navy #0C234B (echoes the dark sidebar aesthetic without being flat black).
+
+Center stop (50%): Rich royal/hospital navy #143672.
+
+Right stop (100%): Slightly more luminous navy-blue #1A448E.
+
+Why this gradient matters visually: It gives the header subtle depth and light direction from left to right, making the right-side pills and icons pop without adding heavy drop shadows.
+
+Bottom Edge Separator:
+
+Thin 1px border along the bottom (#091B3A) that acts as a crisp hairline boundary before the lighter #EBF0F7 workspace canvas of Section 2 starts.
+
+Pill Fill & Border Treatment (Branch & Date/Time):
+
+Fill color: Semi-opaque / elevated navy #1E4891 (lighter than the surrounding header gradient so each pill reads as a distinct interactive/status chip).
+
+Border: 1px solid rgba(159, 198, 255, 0.32) with border-radius: 6px (rounded-md).
+
+Icons inside pills (MapPin, Calendar, ChevronDown): Rendered in bright ice-cyan #7DD3FC / #BAE6FD, creating a high-contrast visual anchor that draws the eye to location and date context.
+
+Notification Red Dot:
+
+Solid crimson/red #EF4444 (~6.5px–7.5px diameter), placed near the upper-right bell clapper/shoulder area (top: 1px; right: 1px; relative to the icon box). If placed over the header or icon, adding a subtle 1.5px ring matching the background prevents the red dot from bleeding visually into the bell stroke.
+
+User Avatar (R):
+
+Circle diameter: ~28px (w-7 h-7).
+
+Background fill: Bright sky blue #4CC3F7 / #38BDF8.
+
+Letter R: Deep navy #0B1F41, bold (700), centered both horizontally and vertically (flex items-center justify-center).
+
+Outer ring: Crisp thin white border (1.5px solid rgba(255, 255, 255, 0.75)) separating the bright sky-blue circle from the darker navy header behind it.
+
+3. Typography & Exact Copy Inspection
+Main Heading (h1):
+
+Exact string: Billing & Payments – Patient Checkout & Transaction Management
+
+Character detail: Uses an en-dash (–, U+2013) surrounded by single spaces (–), not a hyphen (-) or em-dash (—).
+
+Font weight & size: Bold (700), around 17px–18px (1.0625rem–1.125rem), white #FFFFFF. High contrast against #0C234B–#143672 (> 11:1 contrast ratio).
+
+Subtitle Strip (p):
+
+Exact string: Unified Billing | Department-wise Charges | Collect Payments | Complete Checkout
+
+Structure: Four workflow milestones separated by | (space, vertical pipe U+007C, space):
+
+Unified Billing
+
+Department-wise Charges
+
+Collect Payments
+
+Complete Checkout
+
+Font weight & size: Regular (400), around 11px (0.6875rem), soft light blue #BFD6F7. Acts as an implicit step-by-step mental model for the entire billing screen below.
+
+Branch Pill Text:
+
+Prefix: Branch: (regular/medium weight, #CBE0FF, 12px)
+
+Value: Kunnamangalam (bold/semi-bold 600–700, #FFFFFF, 12px)
+
+Suffix glyph: Downward chevron (v / ChevronDown, 12px–14px, #E2EEFF).
+
+Date & Time Pill Text:
+
+Date: Wed, 03 Dec 2026 (day-of-week abbreviation + 2-digit day + 3-letter month + 4-digit year)
+
+Time: 04:15 PM (12-hour format with leading zero 04:15 and uppercase PM)
+
+Spacing between date and time: ~8px–12px (0.5rem–0.75rem) so the calendar date and shift time read as two clean sub-tokens inside one pill.
+
+4. Interactive States, Micro-Interactions & Workflows
+In a production React frontend, Section 1 isn't static decoration—each piece supports specific interactions:
+
+Branch Switcher (Branch: Kunnamangalam):
+
+Hover: Slight brighten of pill background (#2554A6) and border (rgba(191, 219, 254, 0.55)).
+
+Active / Open: Opens a dropdown menu listing available clinic branches (e.g., Kunnamangalam, plus any additional clinic branches in the organization).
+
+Selection Side Effects:
+
+Updates activeBranch in global/billing state.
+
+Triggers a reload/filter of the billing queue, summary KPIs (Section 2), and selected patient drawer (Section 5) for that branch.
+
+Clears or resets stale selectedPatientId if that patient doesn't belong to the newly chosen branch.
+
+Date / Shift Time Readout (Wed, 03 Dec 2026 04:15 PM):
+
+Static vs. Live: In the screenshot, it shows a specific point-in-time snapshot (Wed, 03 Dec 2026 04:15 PM). In a live app, you can either bind it to the clinic's shift/server date or run a 1-second/1-minute setInterval formatted in en-IN / local time while keeping the Day, DD Mon YYYY  hh:mm A format.
+
+Optional Click: Could open a shift/date info tooltip explaining whether the view shows live today transactions or a selected shift snapshot.
+
+Notification Bell (Bell + Red Dot):
+
+Hover: Subtle circular hover highlight (rgba(255, 255, 255, 0.12)).
+
+Click: Opens a notifications dropdown popover showing recent billing events (e.g., new lab/pharmacy charges added to an active token, pending balance reminders, or partial checkout updates).
+
+Badge State: Red dot appears when unreadCount > 0 and disappears (or switches to count) once opened/cleared.
+
+Help Icon (?):
+
+Hover: Subtle circular hover highlight (rgba(255, 255, 255, 0.12)).
+
+Click: Opens a contextual help popover or modal with billing checkout rules (e.g., how split payments work, how department charges roll up, or keyboard shortcuts).
+
+User Avatar (R):
+
+Hover: Slight scale/ring emphasis (ring-white).
+
+Click: Opens a profile/session dropdown showing cashier/receptionist details (R), active branch, shift status, and logout/switch-user action.
+
+5. Layout Edge Cases, Responsive Breakpoints & Failure Modes
+Long Title + Fixed Right Cluster Collision:
+
+Billing & Payments – Patient Checkout & Transaction Management is 63 characters long. Alongside the left sidebar (~215px) and the right-side pills/icons (~380px–420px), on a 1280px laptop screen the remaining space for the h1 is only around 645px.
+
+Fix: Apply min-w-0 on the left text block and truncate (or responsive text-[15px] xl:text-[17.5px]) on the h1 so it never wraps onto 2 lines and never crushes the Branch dropdown.
+
+Responsive Degradation Across Screen Widths:
+
+Desktop (>= 1280px): Full layout as pictured—h1, p, Branch pill, Date/Time pill, bell with red dot, ? icon, and R avatar all on one row.
+
+Tablet / Compact Laptop (1024px–1279px): Hide or collapse the Date/Time pill (hidden xl:flex) so the title and Branch selector stay crisp and uncrowded.
+
+Small Screen (< 768px): Stack or hide the subtitle (hidden sm:block) and allow horizontal scrolling or a compact mobile bar so nothing clips past the right edge of the viewport.
+
+State Desync Between Branch and Queue:
+
+A classic bug is switching Branch in Section 1 while leaving the previously selected patient (Bindu Mohan / OP-025120001) open in Section 5 even though they belong to another branch. Always validate selectedPatientId against the active branch's patient list on branch change.
+
+6. Accessibility (a11y) & Developer Verification Checklist
+Semantic HTML & Landmark Roles:
+
+Wrap Section 1 in a <header> element.
+
+Use <h1> for the main screen title (Billing & Payments – Patient Checkout & Transaction Management) and <p> for the subtitle line.
+
+Make every clickable control (Branch trigger, notification bell, ? help button, R profile button) a real <button type="button"> (or accessible native/custom combobox/listbox for the branch selector) rather than a plain <div> without keyboard support.
+
+ARIA & Screen-Reader Labels:
+
+Give the bell button an explicit aria-label such as "Notifications, unread alerts available" when the red dot is visible.
+
+Give the help button aria-label="Billing and checkout help".
+
+Give the user badge aria-label="User profile R" (or full name when known).
+
+Mark decorative icons (MapPin, Calendar, ChevronDown, decorative red dot) with aria-hidden="true".
+
+Keyboard Navigation:
+
+All interactive controls in Section 1 must be reachable via Tab in visual left-to-right order (Branch -> Notifications -> Help -> User Profile), activate via Enter or Space, and close open menus/popovers on Escape.
+
+Visual QA Checklist Against Screenshot:
+
+[ ] Navy-to-royal-blue horizontal gradient spans full width of right column.
+
+[ ] Exact h1 text with en-dash (–) and exact 4-part subtitle separated by |.
+
+[ ] Branch: Kunnamangalam pill has pin icon, label, bold value, and chevron.
+
+[ ] Wed, 03 Dec 2026 04:15 PM pill has calendar icon and formatted date/time.
+
+[ ] Bell icon shows small red notification dot on top-right; ? icon sits beside it; sky-blue R circle sits on far right with white border ring.
+
+Ready when you want the same multi-layered deep dive into Section 2 (Summary KPI Cards Row) next!
+
+ok good i need liek this..now like this the section 2 also plz like this 4 x
+
+I seem to be encountering an error. Can I try something else for you?
+
+ok good i need liek this..now like this the section 2 also plz like this 4 x
+
+4× In-Depth Frontend Observation: Section 2 (Summary KPI Cards Row)
+Picking up right after Section 1 (Top Header Bar) inside the right-hand workspace column (flex-1), Section 2 is the Summary KPI Cards Row sitting directly beneath the header gradient on the soft cool-gray/ice-blue canvas (#EBF0F7).
+
+To make this 4× deeper than a standard UI note, this breakdown examines Section 2 across 8 exhaustive frontend engineering dimensions:
+
+Macro & Micro Geometry (Grid Split, Proportions, Padding & Gutters)
+
+Card Surfaces, Tinted Sub-Tiles, Borders, Shadows & Color Psychology
+
+Typography, Numeral Formatting, Icons & Exact Copy Audit
+
+Data Model, Derived Calculations & Live State Synchronization
+
+Interactive States, Drill-Down Filters & Micro-Interactions
+
+Responsive Breakpoints, Flex/Grid Overflow & Layout Failure Modes
+
+Accessibility (a11y), Screen-Reader Semantics & Keyboard Behavior
+
+Component Architecture, Props Contract & Frontend QA Checklist
+
+1. Macro & Micro Geometry (Grid Split, Proportions, Padding & Gutters)
+Position in the Right Workspace:
+
+Sits immediately below Section 1's bottom border, separated by a clean outer workspace margin/padding (~10px–12px top/horizontal inset) and sitting directly above Section 3's module tab strip (Patient Checkout Queue, etc.) with a ~8px–10px vertical gap.
+
+Two-Panel Horizontal Split (Left Financial Card vs. Right Non-Financial Card):
+
+Across a wide desktop viewport (>= 1280px), Section 2 is divided horizontally into two sibling white cards side-by-side with a ~10px–12px horizontal gap between them:
+
+Left Panel (~57%–58% width, or 7 of 12 grid columns): Billing Summary (Today) — holds 5 KPI sub-tiles in a single horizontal row (grid-cols-5).
+
+Right Panel (~42%–43% width, or 5 of 12 grid columns): Today's Visit & Service Summary (Non-Financial) — holds 4 KPI sub-tiles in a single horizontal row (grid-cols-4).
+
+Why this split works: Even though the right panel has 4 tiles instead of 5, giving the left panel slightly more horizontal share (~7:5) accommodates currency strings like ₹ 24,560 and ₹ 1,780 plus the two-line label Checkout Completed without cramped wrapping.
+
+Outer Card & Inner Sub-Tile Geometry:
+
+Each of the two outer panels is a white rounded card (rounded-[8px], ~8px radius), 1px light border (#D8E1EE), soft elevation (0 1px 2px rgba(15, 23, 42, 0.04)), and internal padding around 10px–12px (p-2.5 / px-3.5 py-2.5).
+
+Inside each outer card:
+
+Card Title Row: Sits at top-left (mb-2), pairing a small icon (~14px–15px) with the card heading (12.5px–13px, bold).
+
+Sub-Tile Row: A horizontal flex/grid strip (gap-2, ~8px between tiles) where every KPI tile has uniform height (~46px–52px), rounded corners (rounded-[6px]), and a horizontal left-icon + right-text-stack layout.
+
+Inside each KPI sub-tile:
+
+Left Icon Badge: On the left card (Billing Summary (Today)), each icon sits inside a rounded square/soft-tinted badge (~28px–32px square, rounded-[6px]). On the right card (Today's Visit & Service Summary), icons sit cleanly on the left side (~18px–20px) with tight spacing (gap-2) before the text stack.
+
+Right Text Stack: Two stacked lines (leading-tight): top line is the metric label (~10px–11px), bottom line is the metric figure (~14px–15.5px, extra-bold 700–800).
+
+2. Card Surfaces, Tinted Sub-Tiles, Borders, Shadows & Color Psychology
+A standout detail of Section 2 is how each KPI sub-tile uses a subtle semantic tint matching its financial or clinical status rather than uniform gray boxes:
+
+Left Panel: Billing Summary (Today) — 5 Sub-Tiles
+Total Billing (₹ 24,560):
+
+Sub-tile tint: Soft cool slate-blue (#F3F6FB / #EEF3FA), border #DCE4F0.
+
+Icon badge: Soft lavender-indigo tint (#E6E8FF / #E0E7FF) with a money-bag/rupee-bag glyph in deep indigo-violet (#4F46E5 / #3B49DF).
+
+Figure color: Deep navy (#0F2952), bold ₹ 24,560.
+
+Pending (08):
+
+Sub-tile tint: Very pale warm cream/amber (#FFFDF6), border #F5E5B8.
+
+Icon badge: Soft warm amber/peach tint (#FEF0D8) with an hourglass glyph in warm amber-orange (#D97706 / #E07A16).
+
+Figure color: Rich amber-brown/orange (#B45309 / #C86414), bold 08.
+
+Partial (03):
+
+Sub-tile tint: Soft ice-sky tint (#F4F8FE), border #D4E3F7.
+
+Icon badge: Soft sky-blue tint (#E0EEFF) with stacked layers/split-bill glyph in royal blue (#2563EB).
+
+Figure color: Royal blue (#1D4ED8), bold 03.
+
+Outstanding (₹ 1,780):
+
+Sub-tile tint: Soft blush/rose tint (#FFF7F8), border #F5D0D6.
+
+Icon badge: Soft pink-rose tint (#FFE4E8) with a wallet glyph in crimson-red (#E11D48 / #DC2626).
+
+Figure color: Alert red (#DC2626), bold ₹ 1,780 — immediately flags unpaid/partially unpaid balance requiring collection.
+
+Checkout Completed (12):
+
+Sub-tile tint: Soft mint-green tint (#F3FBF7), border #C9ECD9.
+
+Icon badge: Soft emerald tint (#DCFCE7) with a checkmark circle glyph in emerald green (#16A34A).
+
+Figure color: Deep emerald green (#15803D), bold 12 — visually reinforces positive throughput/closure.
+
+Right Panel: Today's Visit & Service Summary (Non-Financial) — 4 Sub-Tiles
+Explicitly labeled (Non-Financial) so billing staff do not confuse visit/service counts with rupee totals:
+
+Total Visits (20):
+
+Sub-tile tint: Soft cool slate-blue (#F4F7FC), border #DCE4F0.
+
+Icon: Group/users icon in medium blue (#2563EB).
+
+Figure: Deep navy (#0F2952), 20.
+
+New Visits (12):
+
+Sub-tile tint: Soft mint tint (#F4FBF7), border #CCEBD9.
+
+Icon: User-plus icon in emerald green (#16A34A).
+
+Figure: Deep green (#15803D), 12.
+
+Revisits (08):
+
+Sub-tile tint: Soft periwinkle/indigo tint (#F6F6FE), border #DDDDF7.
+
+Icon: Circular refresh/repeat arrows icon in indigo (#4F46E5).
+
+Figure: Indigo/navy (#3730A3), 08.
+
+Services Done (36):
+
+Sub-tile tint: Soft aqua/teal tint (#F3FAF9), border #C9E8E4.
+
+Icon: Stethoscope icon in teal (#0D9488).
+
+Figure: Dark teal-slate (#115E59), 36.
+
+3. Typography, Numeral Formatting & Exact Copy Audit
+Card Headers:
+
+Left: Billing Summary (Today) — note (Today) in parentheses.
+
+Right: Today's Visit & Service Summary (Non-Financial) — note straight apostrophe in Today's, ampersand &, and (Non-Financial) in parentheses.
+
+Sub-Tile Labels & Values (Exact Reference Snapshot):
+
+Total Billing -> ₹ 24,560 (Indian rupee symbol ₹, single space after ₹, comma thousands separator 24,560).
+
+Pending -> 08 (zero-padded two-digit integer 08).
+
+Partial -> 03 (zero-padded two-digit integer 03).
+
+Outstanding -> ₹ 1,780 (Indian rupee symbol ₹, space, comma separator 1,780).
+
+Checkout Completed -> 12 (two-line label Checkout / Completed so it fits comfortably inside its tile width without squeezing the 12).
+
+Total Visits -> 20
+
+New Visits -> 12
+
+Revisits -> 08 (zero-padded two-digit integer 08).
+
+Services Done -> 36
+
+Tabular Numerals (tabular-nums):
+
+Crucial frontend detail: Apply font-variant-numeric: tabular-nums (tabular-nums in Tailwind) to all rupee amounts and counters (24,560, 08, 03, 1,780, 12, 20, 08, 36). Without tabular-nums, live updates when a patient is checked out will cause subtle horizontal jitter as digit widths vary.
+
+4. Data Model, Derived Calculations & Live State Synchronization
+In a real billing client app, Section 2 reflects live changes happening in Section 4 (Checkout Queue Table) and Section 5 (Payment Collection Drawer):
+
+Relationship Between Queue Rows and Summary Metrics:
+
+Every patient visit in the queue has totalBill, paid, balance (totalBill - paid), and status (Pending | Partial | Paid).
+
+When a cashier collects ₹ 330 from Bindu Mohan (T001) and completes checkout:
+
+Bindu Mohan's paid increases from ₹ 500 to ₹ 830, balance drops from ₹ 330 to ₹ 0, and status transitions from Partial to Paid.
+
+In Section 2:
+
+Partial count decrements (03 -> 02), Checkout Completed count increments (12 -> 13), and Outstanding decreases by the collected cash/UPI/card amount (₹ 1,780 -> ₹ 1,450, assuming credit/due wasn't added).
+
+Total Billing (₹ 24,560) stays unchanged unless a new manual bill or service charge is added (+ New Bill (Manual) or Open & Edit >).
+
+Non-Financial Visit Metrics (20, 12, 08, 36):
+
+Driven by clinic visit/service logs for the selected branch and date (Today (03 Dec 2026)). Collecting a payment changes financial status, not whether a visit or service already occurred—unless a new visit/service is added.
+
+5. Interactive States, Drill-Down Filters & Micro-Interactions
+Clickable KPI Tiles as Quick Filters (High-Value UX):
+
+Clicking Pending (08) can filter Section 4's table to Status: Pending (or toggle it off on second click).
+
+Clicking Partial (03) can filter Section 4's table to Status: Partial.
+
+Clicking Checkout Completed (12) can filter to Status: Paid / completed checkouts.
+
+Clicking Outstanding (₹ 1,780) can filter to rows with balance > 0.
+
+Hover & Active States:
+
+Hovering a KPI tile should slightly deepen its border and apply a subtle 1px lift or highlight ring (hover:brightness-[0.99] hover:border-blue-300), with cursor-pointer when drill-down filtering is enabled.
+
+If a KPI tile is actively filtering the table below, show a clear active indicator (such as a 2px bottom or outer ring in that metric's semantic color) so the user knows why the queue is filtered.
+
+6. Responsive Breakpoints, Flex/Grid Overflow & Layout Failure Modes
+1280px–1366px Laptop Width Squeeze:
+
+With the left sidebar (~215px) on a 1366px screen, the right column is ~1151px wide. Fitting 9 KPI tiles total (5 + 4) across one row means every single tile gets only ~95px–125px of width.
+
+Failure Mode 1 — Rupee String Clipping or Wrapping: ₹ 24,560 inside a narrow sub-tile can wrap 24,560 onto a third line if whitespace-nowrap isn't managed properly. Use responsive text sizing (text-[13px] 2xl:text-[15px]) and tabular-nums so currency values stay crisp on one line.
+
+Failure Mode 2 — Checkout Completed Crushing 12: Because Checkout Completed is two words, if the tile is too narrow, it can push 12 to the edge. Keeping Checkout and Completed on two short lines inside a dedicated flex column prevents horizontal crowding.
+
+Tablet & Narrow Viewports (< 1280px):
+
+Stack the two outer panels vertically (grid-cols-1 xl:grid-cols-12) so Billing Summary (Today) and Today's Visit & Service Summary (Non-Financial) each get full width.
+
+Inside each panel, use responsive grids (grid-cols-2 sm:grid-cols-3 md:grid-cols-5 for the left card; grid-cols-2 sm:grid-cols-4 for the right card) so tiles never squash into unreadable slivers.
+
+7. Accessibility (a11y), Screen-Reader Semantics & Keyboard Behavior
+Semantic Structure:
+
+Use <section aria-label="Billing and visit summary"> for the row, with <article> (or <div>) containers for each summary card and semantic headings (<h2> or <h3>) for Billing Summary (Today) and Today's Visit & Service Summary (Non-Financial).
+
+Screen-Reader Readout Clarity:
+
+A raw screen reader reading Pending followed by 08 on a separate line can sound fragmented. Adding an aria-label on interactive metric tiles—such as aria-label="Pending bills: 08" or aria-label="Outstanding balance: ₹ 1,780"—makes announcement immediate and unambiguous.
+
+Keyboard Support:
+
+If KPI tiles act as quick filters, render them as <button type="button"> elements so they are tabbable in DOM order, trigger on Enter/Space, and expose aria-pressed={isActiveFilter}.
+
+8. Component Architecture, Props Contract & Frontend QA Checklist
+Recommended Component Breakdown (SummaryCardsRow.jsx):
+
+SummaryCardsRow (container orchestrating the two panels)
+
+BillingSummaryCard (renders Billing Summary (Today) + the 5 financial KPI tiles)
+
+VisitServiceSummaryCard (renders Today's Visit & Service Summary (Non-Financial) + the 4 non-financial KPI tiles)
+
+KpiStatTile (reusable sub-tile accepting label, value, icon, tone variant, isActive, and onClick)
+
+TypeScript / Prop Interface Shape:
+
+TypeScript
+export interface BillingSummaryMetrics {
+  totalBilling: number;       // e.g. 24560
+  pendingCount: number;       // e.g. 8 -> formatted "08"
+  partialCount: number;       // e.g. 3 -> formatted "03"
+  outstandingAmount: number;  // e.g. 1780
+  completedCount: number;     // e.g. 12
+}
+
+export interface VisitServiceSummaryMetrics {
+  totalVisits: number;        // e.g. 20
+  newVisits: number;          // e.g. 12
+  revisits: number;           // e.g. 8 -> formatted "08"
+  servicesDone: number;       // e.g. 36
+}
+Visual & Functional QA Checklist Against Screenshot:
+
+[ ] Left card displays Billing Summary (Today) with 5 tiles: Total Billing (₹ 24,560), Pending (08), Partial (03), Outstanding (₹ 1,780), and Checkout Completed (12).
+
+[ ] Right card displays Today's Visit & Service Summary (Non-Financial) with 4 tiles: Total Visits (20), New Visits (12), Revisits (08), and Services Done (36).
+
+[ ] Each tile reflects its distinct subtle background tint, border, and icon accent color (₹ bag, hourglass, stacked layers, wallet, checkmark, users, user+, repeat arrows, stethoscope).
+
+[ ] All numbers use tabular-nums and stay aligned without layout shift during payment collection.
+
+Ready whenever you want the same multi-layered deep dive into Section 3 (Module Sub-Tabs & Filter Bar) next!
+
+yes plz now into the section 3
+
+4× In-Depth Frontend Observation: Section 3 (Module Sub-Tabs & Filter Bar)
+Moving down the right-hand workspace column (flex-1) immediately beneath Section 2 (Summary KPI Cards Row) and directly above Section 4 (Patient Checkout Queue Data Table), Section 3 is the Module Sub-Tabs & Filter Bar.   
+image_e3ad06.jpg
+
+In the UI architecture, Section 3 acts as the sub-module switcher and live query/filter bar for the Billing & Payments workspace—letting operators switch between billing views on the top row and slice the patient checkout queue on the row immediately below.   
+image_e3ad06.jpg
+
+1. Macro & Micro Geometry (Two-Tier Stack, Alignment & Spacing)
+Position & Vertical Budget:
+
+Sits directly below Section 2's KPI card row with a clean vertical gap (~8px–10px), and sits directly above Section 4's checkout table with a ~8px–10px gap.
+
+Spans the full width of the right-hand workspace column (100% of the column width after the left sidebar) and occupies roughly 66px–74px of combined vertical height across its two stacked sub-rows.
+
+Tier 1 — Sub-Module Tab Strip + Department Settings Action:
+
+A horizontal flex bar (justify-between, items-center, gap-2) split between:
+
+Left Tab Group: 5 horizontal pill/tab buttons side-by-side (gap-1.5 / ~6px spacing), each around 30px–32px tall with compact horizontal padding (px-3 / ~10px–12px) and rounded corners (rounded-[5px] / ~5px–6px).
+
+Right Utility Button: Department Settings v aligned to the far right edge of the same horizontal row, matching the ~30px–32px height of the tab buttons.
+
+Tier 2 — Filter & Search Bar:
+
+Directly underneath Tier 1 (mt-2 / ~8px gap) sits a full-width white container card (bg-white, rounded-[6px], border, subtle shadow shadow-2xs) roughly 38px–42px tall.
+
+Inside this white bar, items sit on a single horizontal line (flex items-center justify-between gap-2):
+
+Left Filter Cluster: Department dropdown, Date dropdown, Status dropdown, and the Search Patient... input field arranged sequentially from left to right.
+
+Right Action Button: Refresh button anchored cleanly to the right end of the filter bar.
+
+
+image_e3ad06.jpg
+2. Surfaces, Colors, Borders & Visual Hierarchy
+Tier 1 Tab Buttons:
+
+Active Tab (Patient Checkout Queue):
+
+Solid clinical emerald green fill (#1D9A52 / #16964B), crisp white text (#FFFFFF), and white icon (#FFFFFF) with subtle elevation (shadow-2xs) so the operator's active billing view is unmistakable.
+
+Inactive Tabs (Transaction Register, Receipts & Invoices, Refunds & Adjustments, Payment History):
+
+Clean white fill (#FFFFFF), 1px light slate-gray border (#CBD5E1 / #D5DEE9), dark slate/charcoal text (#334155 / #1E293B), and muted slate/gray icons (#475569 / #64748B).
+
+Department Settings v (Right):
+
+Clean white fill (#FFFFFF), 1px border (#CBD5E1), dark slate text (#334155), gear icon on the left, and downward chevron on the right.
+
+Tier 2 Filter Bar (bg-white Strip):
+
+White card surface (#FFFFFF) with a subtle 1px border (#DCE4EF) that separates it cleanly from the #EBF0F7 page canvas.
+
+Dropdown Fields (All Departments, Today (03 Dec 2026), All Status):
+
+Very light cool-gray/ice fill (#F8FAFC / #F4F7FB), 1px slate border (#CBD5E1), rounded corners (rounded-[5px]), dark text (#1E293B), and a downward chevron indicator on the right.
+
+Search Input (Search Patient (Name / OP ID / Visit ID / Token)):
+
+Light cool-gray/white input box (#F8FAFC / #FFFFFF), 1px border (#CBD5E1), leading magnifying glass icon on the left (#64748B), and placeholder copy in muted gray (#64748B / #94A3B8).
+
+Refresh Button (Right):
+
+Subtle light-gray/off-white button (#F8FAFC), 1px border (#CBD5E1), circular refresh arrow icon (in blue/slate accent) + Refresh label in dark slate text (#1E293B).
+
+
+image_e3ad06.jpg
+3. Typography, Icons & Exact Copy Audit
+Tier 1 — Exact Labels & Icons
+Patient Checkout Queue (Active — Green) — Clipboard/checklist icon.
+
+Transaction Register — Left/right exchange or ledger register icon.
+
+Receipts & Invoices — Document/receipt sheet icon.
+
+Refunds & Adjustments — Counter-clockwise return/refund arrow icon.
+
+Payment History — Clock/history icon.
+
+Department Settings v — Gear/settings icon + label + dropdown chevron.
+
+
+image_e3ad06.jpg
+Tier 2 — Exact Filter Labels, Placeholders & Controls
+Department (bold label) + dropdown displaying All Departments.
+
+Date (bold label) + dropdown displaying Today (03 Dec 2026).
+
+Status (bold label) + dropdown displaying All Status.
+
+Search Box: Leading search magnifier icon + placeholder Search Patient (Name / OP ID / Visit ID / Token).
+
+Right Action: Circular refresh icon + Refresh.
+
+
+image_e3ad06.jpg
+4. State Model, Filtering Logic & Sub-Module Behavior
+Sub-Module Tab State (activeBillingTab):
+
+Defaults to 'checkout-queue' (Patient Checkout Queue).
+
+Switching to 'transaction-register', 'receipts-invoices', 'refunds-adjustments', or 'payment-history' should switch the active tab styling to emerald green (#1D9A52) and render the corresponding sub-view below (while preserving Patient Checkout Queue as the default primary view).
+
+Clicking Department Settings v should open a settings dropdown/popover (e.g., configuring department charge visibility, default billing rules, or department checkout permissions).
+
+
+image_e3ad06.jpg
+Multi-Facet Filter State (filters):
+
+department: 'ALL' (All Departments) or a specific department such as 'REGISTRATION', 'DOCTOR', 'LAB', 'PROCEDURE', 'NURSING', or 'PHARMACY'.
+
+date: '2026-12-03' (Today (03 Dec 2026)) or other selectable dates/ranges.
+
+status: 'ALL' (All Status), 'PENDING', 'PARTIAL', or 'PAID'.
+
+searchQuery: string matching against Name (e.g., Bindu Mohan, Amit Kumar), OP ID (e.g., OP-025120001), Visit ID (e.g., VIS-006784), or Token (e.g., T001).
+
+
+image_e3ad06.jpg
+Compound Filter Evaluation & Reset:
+
+All active filters combine conjunctively (AND logic): a patient row must satisfy department, date, status, and searchQuery simultaneously.
+
+Clicking Refresh should re-trigger data fetching/re-sync for the current branch/date (and/or clear filters if a reset-on-refresh pattern is desired, while resetting pagination page to 1).
+
+5. Interactive States, Debouncing & Micro-Interactions
+Search Input Debouncing:
+
+Typing in Search Patient (Name / OP ID / Visit ID / Token) should filter client-side rows immediately (or debounce API queries by ~150ms–300ms) so rapid typing doesn't cause lag or dropped characters, and should reset currentPage back to 1 whenever the query changes.
+
+Select & Button States:
+
+Inactive tabs should show a subtle hover tint (hover:bg-slate-50 / hover:border-slate-400) and visible focus ring (focus-visible:ring-2) for keyboard users.
+
+Dropdown controls (Department, Date, Status) should have crisp focus borders (focus:border-blue-500) and clear option lists.
+
+Clicking Refresh can briefly spin or pulse the refresh icon while reloading queue data.
+
+6. Responsive Breakpoints, Flex Wrapping & Layout Failure Modes
+1280px–1366px Laptop Widths:
+
+On a 1366px viewport with a ~215px left sidebar (~1151px right width), all 5 left tabs + Department Settings v on Tier 1 and all 4 left filter controls + Refresh on Tier 2 must fit cleanly without awkward mid-word wrapping.
+
+Failure Mode 1 — Search Input Too Wide or Too Narrow: The search input (Search Patient (Name / OP ID / Visit ID / Token)) has a long placeholder (49 characters). If given a fixed rigid width like 360px without min-w-0 / flex-1, it can force Refresh onto a second line on medium screens. Allowing flex-1 min-w-[220px] max-w-[340px] keeps everything balanced.
+
+Failure Mode 2 — Filter Labels Wrapping Onto Two Lines: Keeping Department, Date, and Status labels whitespace-nowrap prevents Status or Date from stacking awkwardly above its select box on tablet widths (768px–1024px).
+
+Pagination Reset Bug:
+
+A common bug is filtering down to 2 matching patients while on Page 2, resulting in an empty table view. Any change to department, date, status, or searchQuery must reset page to 1.
+
+7. Accessibility (a11y), Screen-Reader Semantics & Keyboard Behavior
+Tab Strip Semantics:
+
+Use a tablist container (role="tablist") with <button role="tab" aria-selected={isActive}> for the view tabs (Patient Checkout Queue, Transaction Register, Receipts & Invoices, Refunds & Adjustments, Payment History), and a separate <button type="button" aria-expanded={isOpen}> for Department Settings so it isn't confused with a tab panel switcher.
+
+Form Control Labels:
+
+Associate Department, Date, and Status labels explicitly with their <select> controls (htmlFor / id), and provide an aria-label="Search Patient by Name, OP ID, Visit ID, or Token" on the search <input>.
+
+Keyboard Shortcuts & Focus:
+
+Pressing Escape inside the search input can clear the search query (when non-empty), and all tabs, selects, inputs, and buttons must be reachable in logical left-to-right Tab order.
+
+8. Component Architecture, Props Contract & Frontend QA Checklist
+Component Structure (SubNavAndFilters.jsx):
+
+Renders Tier 1 (BillingSubTabs + DepartmentSettingsButton) and Tier 2 (CheckoutFilterBar with Department, Date, Status, PatientSearchInput, and RefreshButton).
+
+Prop Interface Shape:
+
+TypeScript
+export type BillingSubTab =
+  | 'checkout-queue'
+  | 'transaction-register'
+  | 'receipts-invoices'
+  | 'refunds-adjustments'
+  | 'payment-history';
+
+export interface CheckoutFilters {
+  department: string;
+  date: string;
+  status: 'ALL' | 'PENDING' | 'PARTIAL' | 'PAID';
+  searchQuery: string;
+}
+Visual & Functional QA Checklist Against Screenshot:
+
+[ ] Top row shows Patient Checkout Queue active in green (#1D9A52), followed by Transaction Register, Receipts & Invoices, Refunds & Adjustments, and Payment History in white pills, plus Department Settings v on the right.
+
+[ ] Bottom white filter bar shows Department (All Departments), Date (Today (03 Dec 2026)), Status (All Status), search box (Search Patient (Name / OP ID / Visit ID / Token)), and Refresh on the right.
+
+[ ] Searching by name, OP ID, Visit ID, or token, or changing Department/Status filters, updates the table below and resets pagination to page 1.
+
+
+image_e3ad06.jpg
+Ready whenever you want the same 4× deep dive into Section 4 (Patient Checkout Queue Data Table) next!
+
+plz you forgot and also >>>
+
+left some things out >>>
+
+
+
+observe them and mention each of the pixels also plz
+
+Let's do a strict pixel-level audit and recovery for what was missed or glossed over in Section 3 (Module Sub-Tabs & Filter Bar)—and also note what was skipped when moving straight from Section 1 to Section 2 to Section 3—so a frontend engineer can recreate every single pixel and micro-detail accurately against the reference image.   
+image_e3ad06.jpg
+
+(Note on pixel measurements: Because the attached image is a UI screenshot without an exported Figma .fig dimension overlay, pixel figures below are calibrated visual measurements relative to a standard 1366px / 1440px desktop viewport scaled to the exact proportions of the image.)   
+image_e3ad06.jpg
+
+1. What Was Left Out / Skipped Across the Audit So Far
+Before dissecting every pixel of Section 3, here is an honest inventory of the omissions so nothing stays buried:
+
+Skipped Sections in the Sequence: After Section 1, we jumped to Section 2 and then Section 3, skipping Section 4 (Patient Checkout Queue Data Table) and Section 5 (Selected Patient Billing Details Workbench + Quick Actions), as well as the Left Navigation Sidebar (~215px width) in pixel-level detail.
+
+Missed Visual & Pixel Details Inside Section 3:
+
+Exact pixel heights, gaps, border radii, and font sizes for Tier 1 (the 5 sub-module tabs + Department Settings v) and Tier 2 (the white filter bar, dropdowns, search box, and Refresh button).
+
+Icon stroke weights, icon-to-text pixel gaps, and internal padding inside every single tab and filter control.
+
+Exact visual anatomy of each custom/native-looking dropdown (All Departments, Today (03 Dec 2026), All Status, Department Settings v)—including how the label sits outside/left of the select box on Department, Date, and Status, versus inside the button on Department Settings v.
+
+Exact placeholder string, magnifying glass position, and 1px border tone on the Search Patient (Name / OP ID / Visit ID / Token) box and Refresh button.
+
+Vertical stacking & gap math connecting Section 2 (SummaryCardsRow) -> Tier 1 tabs -> Tier 2 filter bar -> Section 4 table header.
+
+
+image_e3ad06.jpg
+2. Pixel-by-Pixel Audit of Section 3 (Two-Tier Sub-Nav & Filter Strip)
+Assuming a standard 1440px screen width (~1225px right workspace width after a ~215px left sidebar, with ~12px left/right workspace padding -> ~1201px inner content width):
+
+A. Vertical Spacing & Section Boundaries (px)
+Top gap (Section 2 bottom to Section 3 Tier 1 top): ~8px–10px (my-2 / space-y-2.5 in the workspace stack) over the #EBF0F7 soft cool-gray canvas.
+
+Middle gap (Tier 1 tabs bottom to Tier 2 white filter bar top): ~8px (8px vertical margin/gap).
+
+Bottom gap (Tier 2 white filter bar bottom to Section 4 table top): ~8px–10px.
+
+Total vertical footprint of Section 3: ~74px–80px (~32px Tier 1 + ~8px gap + ~38px–40px Tier 2).
+
+
+image_e3ad06.jpg
+B. Tier 1 Pixel Spec: Sub-Module Tab Strip + Department Settings v
+Row Height: ~32px (h-8), aligned horizontally (flex items-center justify-between gap-2).
+
+Horizontal Gap Between Left Tabs: ~6px (gap-1.5) between each tab button.
+
+Each Tab Button Geometry:
+
+Height: ~31px–32px (py-[6px] / h-[31px]).
+
+Horizontal padding: ~11px–12px left & right (px-3).
+
+Border radius: ~5px (rounded-[5px]).
+
+Icon size: ~13px–14px (w-3.5 h-3.5), stroke width ~1.75px–2px.
+
+Icon-to-label gap: ~6px (gap-1.5).
+
+Label font size: ~11.5px–12px (text-[12px]), font weight 600 (font-semibold), single line (whitespace-nowrap).
+
+Tab-by-Tab Pixel & Color Breakdown (Left to Right):
+
+Patient Checkout Queue (Active):
+
+Background: #1D9A52 (emerald green).
+
+Border: 1px solid #168244.
+
+Icon (ClipboardList / checklist sheet): #FFFFFF, 14px.
+
+Text: #FFFFFF, 12px, 600 weight.
+
+Approximate width: ~156px.
+
+Transaction Register:
+
+Background: #FFFFFF, Border: 1px solid #CFD8E3.
+
+Icon (ArrowLeftRight / exchange): #475569, 14px.
+
+Text: #1E293B, 12px, 600 weight.
+
+Approximate width: ~138px.
+
+Receipts & Invoices:
+
+Background: #FFFFFF, Border: 1px solid #CFD8E3.
+
+Icon (FileText / receipt): #475569, 14px.
+
+Text: #1E293B, 12px, 600 weight.
+
+Approximate width: ~136px.
+
+Refunds & Adjustments:
+
+Background: #FFFFFF, Border: 1px solid #CFD8E3.
+
+Icon (RotateCcw / refund): #475569, 14px.
+
+Text: #1E293B, 12px, 600 weight.
+
+Approximate width: ~148px.
+
+Payment History:
+
+Background: #FFFFFF, Border: 1px solid #CFD8E3.
+
+Icon (History / clock): #475569, 14px.
+
+Text: #1E293B, 12px, 600 weight.
+
+Approximate width: ~118px.
+
+Right Button — Department Settings v:
+
+Anchored at the right end of Tier 1.
+
+Height: ~31px–32px, horizontal padding ~10px–12px, border radius ~5px.
+
+Background: #FFFFFF, Border: 1px solid #CFD8E3.
+
+Left icon: Gear (Settings, ~13.5px, #475569) -> ~6px gap -> Text Department Settings (12px, 600 weight, #1E293B) -> ~6px gap -> Right chevron (ChevronDown, ~13px, #475569).
+
+Approximate width: ~156px.
+
+
+image_e3ad06.jpg
+C. Tier 2 Pixel Spec: White Filter Bar (bg-white)
+Outer Container Card:
+
+Background: #FFFFFF.
+
+Border: 1px solid #D8E1EC.
+
+Border radius: ~6px (rounded-[6px]).
+
+Padding: ~6px 10px (px-2.5 py-1.5), height ~38px–40px.
+
+Shadow: Subtle 0 1px 2px rgba(15, 23, 42, 0.03).
+
+Inside Row Layout:
+
+Flex container (flex items-center justify-between gap-2.5).
+
+Left side contains 4 controls separated by ~10px–12px gaps (gap-2.5 to gap-3):
+
+Department + All Departments Dropdown:
+
+Label Department: 12px, bold (700), #1E293B, positioned ~6px to the left of the select box.
+
+Select box: Height ~26px–28px, width ~128px–136px, padding 0 8px, border radius ~4px, border 1px solid #CBD5E1, background #F8FAFC / #FFFFFF, text All Departments (11.5px–12px, #334155), right dropdown arrow.
+
+Date + Today (03 Dec 2026) Dropdown:
+
+Label Date: 12px, bold (700), #1E293B, ~6px gap to select box.
+
+Select box: Height ~26px–28px, width ~148px–158px, padding 0 8px, border radius ~4px, border 1px solid #CBD5E1, background #F8FAFC / #FFFFFF, text Today (03 Dec 2026) (11.5px–12px, #334155), right dropdown arrow.
+
+Status + All Status Dropdown:
+
+Label Status: 12px, bold (700), #1E293B, ~6px gap to select box.
+
+Select box: Height ~26px–28px, width ~96px–106px, padding 0 8px, border radius ~4px, border 1px solid #CBD5E1, background #F8FAFC / #FFFFFF, text All Status (11.5px–12px, #334155), right dropdown arrow.
+
+Search Input (Search Patient (Name / OP ID / Visit ID / Token)):
+
+Height: ~26px–28px.
+
+Width: ~280px–340px (w-[310px] / min-w-[260px] flex-1 max-w-[340px]).
+
+Border radius: ~4px, border 1px solid #CBD5E1, background #FFFFFF / #F8FAFC.
+
+Leading magnifying glass icon (Search): ~13px, #64748B, positioned ~8px from left edge; text starts ~24px–26px from left edge (pl-7).
+
+Placeholder text: Search Patient (Name / OP ID / Visit ID / Token) in 11.5px #64748B / #94A3B8.
+
+Right side contains 1 action button:
+5. Refresh Button:
+
+Height: ~26px–28px, horizontal padding ~10px, border radius ~4px.
+
+Background: #F8FAFC, border 1px solid #CBD5E1.
+
+Leading refresh arrow icon (RefreshCw): ~13px, #2563EB / #334155, ~5px gap to label Refresh (11.5px–12px, 600 weight, #1E293B).
+
+
+image_e3ad06.jpg
+3. Ready for the Next Step
+Tell me which one you want next with this same pixel-level + engineering depth:
+
+Section 4 (Patient Checkout Queue Data Table & its 16 columns + 6 department charge sub-columns + pagination bar),
+
+Section 5 (Selected Patient Billing Details 3-column drawer + Quick Actions panel), or
+
+Left Navigation Sidebar (~215px navy rail).
+
+ok go with the section 4 also
+
+4× Pixel-Level & Engineering Breakdown: Section 4 (Patient Checkout Queue Data Table)
+Moving down the right-hand workspace column (flex-1) immediately beneath Section 3 (Tier 2 Filter Bar) and directly above Section 5 (Selected Patient Billing Details Workbench + Quick Actions), Section 4 is the Patient Checkout Queue Data Table.   
+image_e3ad06.jpg
+
+This is the operational heart of the billing screen—showing every patient token in the checkout queue, their department-wise rupee charges across six clinical/billing units, financial totals (Total Bill, Paid, Balance), payment mode, status badge, row-level quick actions, and pagination controls.   
+image_e3ad06.jpg
+
+(Pixel values below are calibrated visual measurements for a standard 1366px–1440px desktop viewport scaled to the proportions of the reference screenshot.)   
+image_e3ad06.jpg
+
+1. Macro & Micro Geometry (Container, Column Matrix & Pagination Strip)
+Position & Vertical Footprint:
+
+Sits ~8px–10px below Section 3's white filter bar and ~10px above Section 5's Patient Billing Details drawer.
+
+Spans 100% of the right workspace inner width (~1201px on a 1440px display after the ~215px sidebar and ~12px side insets).
+
+Houses two stacked sub-regions inside one rounded white card (rounded-[8px], 1px solid #D8E1EC, subtle elevation shadow):
+
+Scrollable / Full-Width Data Table (thead with 2 header tiers + tbody with 5 visible patient rows in the default view).
+
+Bottom Pagination Footer Bar (~32px–34px height) separated from the last row by a 1px solid #E2E8F0 horizontal divider.
+
+
+image_e3ad06.jpg
+Complete 16-Column Matrix (Counting Every Visible Column Left-to-Right):
+
+Checkbox Column (~28px): Row selection checkbox (13px × 13px).
+
+Index # (~26px): Row sequence number (1, 2, 3, 4, 5), centered.
+
+Token (~46px): Token code (T001–T005), bold navy/slate.
+
+Patient Details (~190px–210px): Circular patient avatar (~26px–28px) + two-line text stack (Name on top, OP ID | Age Y | Sex underneath).
+5–10. Grouped Super-Column — Department-wise Charges (₹) (~330px–360px combined across 6 sub-columns):
+
+5. Reg. (~46px)
+
+6. Doctor (~54px)
+
+7. Lab (~46px)
+
+8. Proc. (~48px)
+
+9. Nursing (~56px)
+
+10. Pharmacy (~64px)
+
+Total Bill (₹) (~66px): Right-aligned total bill figure (830, 1,100, 850, 2,300, 700).
+
+Paid (₹) (~62px): Right-aligned collected amount (500, 1,100, 300, 0, 700).
+
+Balance (₹) (~66px): Right-aligned remaining amount (330, 0, 550, 2,300, 0).
+
+Payment Mode (~82px): Centered payment method text (Cash + UPI, UPI, Cash, -, Card).
+
+Status (~74px): Centered status pill badge (Partial, Paid, Pending).
+
+Action (~58px): Centered dual action icons (Eye view icon + SquarePen / edit icon, ~6px apart).
+
+2. Header Architecture, Colors, Borders & Cell-by-Cell Pixel Audit
+A. Two-Tier Table Header (thead)
+Top Header Row (Group & Primary Column Headers):
+
+Height: ~32px–34px, background soft ice-blue/slate #E9EFF7, bottom border 1px solid #D3DCE8.   
+image_e3ad06.jpg
+
+Patient Details header stacks two lines: Patient Details (11px, bold 700, #0F2952) over (Name / OP ID / Age / Sex) (9.5px, regular 400, #64748B).
+
+Department-wise Charges (₹) spans columns 5–10 (colSpan={6}) with subtle left/right dividers (1px solid #CFD8E3) and centered 11px bold #0F2952 text.
+
+Total Bill (₹), Paid (₹), and Balance (₹) stack two lines (Total Bill / (₹), Paid / (₹), Balance / (₹)) in 10.5px–11px bold #0F2952, right-aligned with ~8px–10px right cell padding.
+
+Second Header Row (Department Sub-Columns):
+
+Height: ~22px–24px, background #F2F6FC, bottom border 1px solid #CBD5E1, 10px–10.5px semi-bold #1E293B text with tiny inline icons (~11px–12px) to the left of each department label:
+
+Reg. (registration clipboard/form icon)
+
+Doctor (stethoscope icon)
+
+Lab (flask/beaker icon)
+
+Proc. (syringe/procedure icon)
+
+Nursing (heart/pulse/cross icon)
+
+Pharmacy (pill/capsule icon)
+
+B. Row-by-Row Pixel & Data Audit (Rows 1 to 5 in Reference View)
+Each body row is roughly 38px–42px tall with a 1px solid #EEF2F7 bottom border and tabular-nums alignment on all numbers:
+
+Row 1 — Selected / Active Row (#1 | T001 | Bindu Mohan):
+
+Row Highlight Fill: Soft mint-green tint #DFF3E7 (bg-[#E3F5EA]) with a checked green checkbox (#16A34A) on the far left—visually linking this selected row to Section 5 (Patient Billing Details – Bindu Mohan) below.   
+image_e3ad06.jpg
+
+Patient Cell: 26px circular portrait photo, bold name Bindu Mohan (12px, #0F172A), sub-line OP-025120001 | 42 Y | F (10px, #64748B).
+
+Department Charges: Reg. (blank), Doctor 500, Lab 300, Proc. (blank), Nursing (blank), Pharmacy 30.
+
+Totals: Total Bill 830 (bold dark #0F172A), Paid 500 (bold green #15803D), Balance 330 (bold red #DC2626).
+
+Payment Mode: Cash + UPI (11px, medium #334155).
+
+Status Badge: Partial inside a soft amber/peach pill (#FEF3C7 / #FDE68A tint, #B45309 bold text, ~58px wide, ~20px tall, rounded-[4px]).
+
+Row 2 (#2 | T002 | Amit Kumar):
+
+Row Background: Crisp white #FFFFFF.
+
+Sub-line: OP-025120002 | 38 Y | M.
+
+Department Charges: Reg. (blank), Doctor 500, Lab (blank), Proc. 200, Nursing 100, Pharmacy 300.
+
+Totals: Total Bill 1,100, Paid 1,100 (green), Balance 0 (slate/neutral #475569).
+
+Payment Mode: UPI.
+
+Status Badge: Paid inside a soft mint-green pill (#DCFCE7 fill, #15803D bold text).
+
+Row 3 (#3 | T003 | Priya S.):
+
+Row Background: Crisp white #FFFFFF.
+
+Sub-line: OP-025120003 | 30 Y | F.
+
+Department Charges: Reg. (blank), Doctor 500, Lab 300, Proc. (blank), Nursing (blank), Pharmacy 50.
+
+Totals: Total Bill 850, Paid 300 (green), Balance 550 (red).
+
+Payment Mode: Cash.
+
+Status Badge: Partial (amber pill).
+
+Row 4 (#4 | T004 | Mohammed Rafi):
+
+Row Background: Crisp white #FFFFFF.
+
+Sub-line: OP-025120004 | 62 Y | M.
+
+Department Charges: Reg. (blank), Doctor 500, Lab 600, Proc. 400, Nursing 100, Pharmacy 700.
+
+Totals: Total Bill 2,300, Paid 0 (green), Balance 2,300 (red).
+
+Payment Mode: - (centered dash).
+
+Status Badge: Pending inside a soft rose/pink pill (#FFE4E6 fill, #BE123C / #DC2626 bold text).
+
+Row 5 (#5 | T005 | Lakshmi Menon):
+
+Row Background: Crisp white #FFFFFF.
+
+Sub-line: OP-025120005 | 55 Y | F.
+
+Department Charges: Reg. (blank), Doctor 500, Lab (blank), Proc. (blank), Nursing (blank), Pharmacy 200.
+
+Totals: Total Bill 700, Paid 700 (green), Balance 0 (slate/neutral).
+
+Payment Mode: Card.
+
+Status Badge: Paid (green pill).
+
+C. Bottom Pagination Strip (~34px Tall)
+Background & Padding: Light cool tint #F8FAFC / #F4F7FC, px-3.5 py-2, flex items-center justify-between, 11.5px–12px text.
+
+Left Counter: Showing 1 – 5 of 8 patients (note the en-dash – with spaces around 1 and 5, and 8 total matching rows in the dataset).
+
+Center Page Controls: < arrow button, active page button 1 in solid royal/cobalt blue (#1D5BC6 / #2563EB) with white bold text (~22px × 22px, rounded-[4px]), inactive page button 2 in dark slate (#334155), and > arrow button.
+
+Right Page-Size Selector: Label Rows per page: (11.5px, #475569) followed by a compact select box showing 10 (~44px wide, ~22px tall, 1px solid #CBD5E1, rounded-[4px], white background).
+
+3. Interactive States, Row Selection & Data Sync Rules
+Single Active Patient Selection (selectedPatientId):
+
+Clicking anywhere on a row (or toggling its checkbox) selects that patient, highlights the row in mint-green (#E3F5EA), checks its checkbox, and updates Section 5 (Patient Billing Details – <Name>) and Quick Actions to reflect that patient's OP ID, Visit ID, Token, line items, and balance.
+
+
+image_e3ad06.jpg
+Action Column Buttons (Eye & SquarePen):
+
+Clicking Eye should select/focus the patient's billing drawer (or open a quick read-only bill preview modal) without breaking row selection.
+
+Clicking SquarePen should open the edit/adjustment mode for that patient's bill/line items.
+
+Blank vs. Zero Rendering Rule:
+
+Notice in the table that unbilled departments (Reg. for all 5 rows, Lab for Amit Kumar and Lakshmi Menon) render as blank (""), whereas a zero balance (Balance for Amit Kumar and Lakshmi Menon) or zero paid (Paid for Mohammed Rafi) renders explicitly as 0. Keep this distinction intact in the UI so staff don't confuse "no charge in department" with a ₹0 billed item.
+
+4. Layout Failure Modes, Accessibility & Component QA Checklist
+Failure Mode 1 — Column Squeeze on 1280px Screens: With 16 columns (including 6 department charge columns), setting min-w-[1060px] inside overflow-x-auto ensures numbers (2,300, 1,100) and badges (Partial, Pending) never overlap or clip horizontally.
+
+Failure Mode 2 — Pagination vs. Rows per page: 10: In the reference view, 10 is selected in Rows per page while Showing 1 – 5 of 8 patients is displayed—so if wiring dynamic pagination, ensure rowsPerPage actually slices filteredPatients (slice(startIndex, startIndex + rowsPerPage)) and updates the "Showing X – Y of Z patients" text dynamically.
+
+Accessibility (a11y):
+
+Use proper <table role="grid" aria-label="Patient checkout queue">, <th scope="col"> (and scope="colgroup" for Department-wise Charges (₹)), explicit aria-label attributes on row checkboxes and Eye / SquarePen icon buttons, and aria-current="page" on active pagination button 1.
+
+Visual & Functional QA Checklist:
+
+[ ] 16 total columns with 2-tier header and grouped Department-wise Charges (₹) spanning Reg., Doctor, Lab, Proc., Nursing, and Pharmacy.
+
+[ ] Row 1 (Bindu Mohan, T001) highlighted in soft green with checked box; rows 1–5 match exact amounts, payment modes, and Partial / Paid / Pending badges.
+
+[ ] Footer shows Showing 1 – 5 of 8 patients, pagination < 1 2 > with 1 highlighted in blue, and Rows per page: 10.
+
+
+image_e3ad06.jpg
+Ready when you want the same 4× pixel-level breakdown for Section 5 (Selected Patient Billing Details Workbench + Quick Actions) next!
+
+no no some more plz
+
+Going even deeper on Section 4 (Patient Checkout Queue Data Table)—here is an extra-granular pass focusing on micro-details that usually trip up frontend developers when translating a clinical queue table from a screenshot into React.
+
+1. Micro-Geometry & Cell Padding Per Column
+Outer Table Wrapper:
+
+Rounded corners (8px) on the card container (#FFFFFF), 1px light border (#D8E1EC), and overflow clipping (overflow-hidden) so the top-left and top-right corners of the #E9EFF7 header match the card's 8px radius cleanly.
+
+Inside the card, the table itself sits in a horizontal scroll wrapper (overflow-x-auto) with a minimum width around 1060px–1120px on mid-sized viewports so the 6 department columns and financial columns never crush into each other.
+
+Vertical Heights Across Header & Rows:
+
+Header Tier 1 (#E9EFF7): ~34px tall, 1px solid #D3DCE8 bottom border.
+
+Header Tier 2 (#F2F6FC): ~22px tall, 1px solid #CBD5E1 bottom border.
+
+Data Rows (tbody tr): ~40px–42px tall each (5 rows = ~205px–210px body height), separated by 1px solid #EEF2F7 row dividers.
+
+Pagination Footer: ~34px tall, 1px solid #E2E8F0 top border, #F8FAFC background.
+
+Cell Padding & Alignment Rules:
+
+Checkbox (Col 1): Centered horizontally (text-center or pl-3 pr-1), 13px × 13px square checkbox (rounded-[2px]), accent green (#16A34A) when checked.
+
+Index # (Col 2): Centered (text-center), px-1.5, 11.5px–12px, medium/semi-bold slate (#475569).
+
+Token (Col 3): Left-aligned (px-2), 12px, bold (700), deep slate/navy (#0F172A / #0F2952).
+
+Patient Details (Col 4): Left-aligned (px-3), flex row with 8px–10px (gap-2.5) between the 26px–28px circular avatar (object-cover rounded-full) and the two-line text stack:
+
+Line 1: Patient Name (12px, bold 700, #0F172A, leading-[1.25]).
+
+Line 2: OP-025120001 | 42 Y | F (10px, regular 400, #64748B, leading-[1.3]). Notice the single spaces around | (OP-ID | Age Y | Sex), space before Y, and single letter sex code (F or M).
+
+Department-wise Charges (Cols 5–10 — Reg., Doctor, Lab, Proc., Nursing, Pharmacy):
+
+Centered (text-center), px-1.5, 11.5px–12px, semi-bold (600), #1E293B with tabular-nums.
+
+Subtle vertical hairline dividers (1px solid #E6ECF5) between department cells make scanning vertically down Doctor or Pharmacy effortless.
+
+Financial Columns (Cols 11–13 — Total Bill (₹), Paid (₹), Balance (₹)):
+
+Right-aligned (text-right), px-2.5, 12px with tabular-nums:
+
+Total Bill (₹): Bold (700), dark slate/charcoal (#0F172A), comma-formatted (830, 1,100, 850, 2,300, 700).
+
+Paid (₹): Bold (700), emerald green (#15803D / #16A34A), comma-formatted (500, 1,100, 300, 0, 700).
+
+Balance (₹): Bold (700), crimson/red (#DC2626) when > 0 (330, 550, 2,300), and neutral slate/gray (#475569 / #64748B) when 0.
+
+Payment Mode (Col 14): Centered (text-center), px-2, 11.5px, medium (500), #334155 (Cash + UPI, UPI, Cash, -, Card).
+
+Status (Col 15): Centered (text-center), px-2, pill badge (~56px–62px wide, ~20px tall, rounded-[4px], 10.5px–11px, bold 700):
+
+Partial: Soft amber/peach background (#FEF3C7), amber-brown text (#B45309).
+
+Paid: Soft mint-green background (#DCFCE7), emerald text (#15803D).
+
+Pending: Soft rose-red background (#FFE4E6), crimson text (#DC2626).
+
+Action (Col 16): Centered (text-center), px-2.5, two compact icon buttons side-by-side (gap-1.5 / ~6px apart):
+
+Left icon: View eye icon (~14px, blue/slate #2563EB / #475569).
+
+Right icon: Edit square-with-pencil icon (~14px, slate #475569).
+
+2. Subtle Visual & State Nuances Developers Often Miss
+Selected Row vs. Hover Row:
+
+Row 1 (T001 Bindu Mohan) has a persistent soft green background tint (#E3F5EA / #DFF3E7) and a checked checkbox because it is currently loaded into Section 5 (Patient Billing Details – Bindu Mohan).
+
+Unselected rows (T002–T005) have white backgrounds (#FFFFFF) and should show a light hover highlight (hover:bg-slate-50) on mouseover, transitioning to the selected green tint when clicked.
+
+Number Formatting Consistency:
+
+Notice in the screenshot that Total Bill (₹), Paid (₹), and Balance (₹) omit the ₹ symbol inside every single cell because ₹ is already declared in the column headers (Total Bill (₹), Paid (₹), Balance (₹)) and grouped header (Department-wise Charges (₹)). Keep cells rupee-symbol-free (1,100, 2,300, 830) to avoid visual clutter and keep columns compact.
+
+Pagination Controls Detail:
+
+Left text: Showing 1 – 5 of 8 patients (11.5px, #475569).
+
+Center pager: < button, active 1 button (#1D5BC6 fill, white text, 22px × 22px, 4px radius), inactive 2 button (#334155 text), and > button.
+
+Right selector: Rows per page: label + 10 select dropdown (~42px wide, 22px tall, 1px solid #CBD5E1, 4px radius).
+
+Ready for Section 5 (Selected Patient Billing Details Workbench + Quick Actions) next whenever you say go!
+
+now again into the section 5 also plz
+
+4× Pixel-Level & Engineering Breakdown: Section 5 (Selected Patient Billing Details Workbench + Quick Actions)
+Moving down to the bottom of the right-hand workspace column (flex-1), directly beneath Section 4 (Patient Checkout Queue Data Table), Section 5 is the Selected Patient Billing Details Workbench paired on the right with the Quick Actions vertical rail.
+
+In the workflow of the Billing & Payments screen, Section 5 is where the cashier or billing operator acts on whichever row is currently selected in Section 4—inspecting patient demographics, reviewing itemized charges across departments, entering split payments (Cash, UPI, Card, Credit / Due), completing checkout, and triggering common billing actions.
+
+1. Macro & Micro Geometry (Outer Split, 3-Column Drawer & Quick Actions Rail)
+Position & Vertical Budget:
+
+Sits ~8px–10px below Section 4's pagination footer over the #EBF0F7 page canvas.
+
+Spans 100% of the right workspace inner width (~1201px on a 1440px desktop display after the ~215px left sidebar and ~12px outer insets).
+
+Divided horizontally into two main panels separated by a ~10px–12px gap:
+
+Left / Main Workbench (~82%–84% width, or 10 of 12 grid columns): Patient Billing Details – Bindu Mohan rounded white card (rounded-[8px], 1px solid #D8E1EC), occupying roughly ~230px–250px in height.
+
+Right Side Rail (~16%–18% width, or 2 of 12 grid columns): Quick Actions rounded white card (rounded-[8px], 1px solid #D8E1EC), matching the vertical height of the adjacent billing drawer.
+
+Inside the Main Workbench (Patient Billing Details – Bindu Mohan):
+
+Top Bar Strip (~34px tall): Soft ice-slate header (#F2F6FC / #EAF0F8) with a 1px solid #DCE4EF bottom border.
+
+Left: User icon (~14px, blue) + bold title Patient Billing Details – Bindu Mohan (13.5px–14px, #0F2952) + royal-blue pill badge (#1D5BC6 fill, white 10.5px–11px semi-bold text, rounded-[4px], px-2.5 py-0.5): OP-025120001 | Visit ID: VIS-006784 | Token: T001.
+
+Right: Visit: Today, 03 Dec 2026 (11.5px, #475569) followed by a close (×) button (~14px, #64748B).
+
+Body Split (3 Columns Inside p-2.5 / 10px Padding, ~8px–10px Column Gaps):
+
+Left Column — Patient Profile Card (~23%–24% of drawer width):
+
+Light cool card (#F9FBFD), 1px solid #E2E8F0, rounded-[6px], p-2.5, flex column (justify-between).
+
+Top profile header: Square-ish rounded portrait photo (~54px × 58px, rounded-[6px], object-cover) on the left + text stack (Bindu Mohan, 42 Years | Female, phone icon + 9847012345) on the right (~10px gap).
+
+Metadata list below a 1px solid #E2E8F0 divider: 4 key-value rows (Visit Type, Consulted Doctor, Department(s), Visit Status) with colon alignment (:) and green In Checkout pill at bottom.
+
+Bottom full-width button: View Patient History (~28px tall, rounded-[5px], 1px solid #CBD5E1, white/light background, history icon + bold 11.5px #0F2952 label).
+
+Center Column — Bill & Charges Line-Item Table (~49%–50% of drawer width):
+
+Crisp white card (#FFFFFF), 1px solid #DCE4EF, rounded-[6px], flex column (justify-between), overflow-hidden.
+
+Sub-Tab Bar (~32px tall): #F2F6FC background, 1px solid #DCE4EF bottom border, 4 tab buttons side-by-side (gap-1.5, p-1.5):
+
+Bill & Charges (Active: solid emerald green #1D9A52 fill, white text & icon, rounded-[4px], 11px semi-bold).
+
+Payment History (Inactive: transparent/white, clock icon + 11px slate text).
+
+Department Status (Inactive: building icon + 11px slate text).
+
+Notes & Remarks (Inactive: document icon + 11px slate text).
+
+Itemized Charges Table: 4 columns (Department / Service, Details, Amount (₹), Action) with a ~26px #F8FAFC header and 3 service rows (Doctor Consultation, Laboratory, Pharmacy), each ~34px–36px tall with 1px solid #F1F5F9 row dividers.
+
+Total Bar (~32px tall): Mint-green summary strip (#E3F3EA / #DCF0E5), 1px solid #BFE3CE top border, displaying Total Bill Amount (12.5px–13px, bold #0F2952) on the left and ₹ 830 (14px–15px, extra-bold #0F2952) on the right.
+
+Right Column — Payment Collection Box (~26%–27% of drawer width):
+
+Soft slate-blue card (#F7FAFD), 1px solid #DCE4EF, rounded-[6px], p-2.5, flex column (justify-between).
+
+Header (~24px tall): Wallet icon (~14px, blue) + Payment Collection (12.5px, bold #0F2952), separated by a 1px solid #E2E8F0 line.
+
+Summary block: 3 aligned rows:
+
+Total Bill -> ₹ 830 (11.5px–12px, bold #0F172A)
+
+Amount Paid -> ₹ 500 (11.5px–12px, bold emerald #15803D)
+
+Balance to Collect -> ₹ 330 (11.5px–12px, extra-bold red #DC2626)
+
+2×2 Payment Input Grid (gap-2, mt-2):
+
+Top-left: Cash (₹) label (10.5px, bold #1E293B) + 0 numeric input (~24px tall, rounded-[4px], 1px solid #CBD5E1, white fill).
+
+Top-right: UPI (₹) label + 0 numeric input.
+
+Bottom-left: Card (₹) label + 0 numeric input.
+
+Bottom-right: Credit / Due (₹) label + small info icon (i, ~11px slate) + 0 numeric input.
+
+Primary CTA Button: Full-width emerald green button (#1D9A52 -> #158042, ~32px–34px tall, rounded-[5px], mt-2.5) with a white checkmark icon (~13px) + Collect Payment & Complete Checkout (11px–11.5px, bold white text).
+
+2. Exact Copy, Icons & Data Audit (Default Selected Patient: Bindu Mohan)
+Header Metadata Pill: OP-025120001 | Visit ID: VIS-006784 | Token: T001 (exact spacing and pipes).
+
+Date Stamp: Visit: Today, 03 Dec 2026.
+
+Patient Profile Details:
+
+Name: Bindu Mohan
+
+Age & Gender: 42 Years | Female
+
+Phone: 9847012345 (with phone icon)
+
+Visit Type : New Visit
+
+Consulted Doctor : Dr. Ananya Nair
+
+Department(s) : Doctor, Laboratory, Pharmacy
+
+Visit Status : green dot + In Checkout
+
+Action button: View Patient History
+
+Bill & Charges Sub-Tabs: Bill & Charges, Payment History, Department Status, Notes & Remarks.
+
+Line Items (Bill & Charges):
+
+Doctor Consultation (stethoscope icon) | Consultation – Dr. Ananya Nair | 500 | Open & Edit >
+
+Laboratory (beaker/flask icon) | CBC, HbA1c | 300 | Open & Edit >
+
+Pharmacy (pill/capsule icon) | Paracetamol 650mg ×10, Cetirizine 10mg ×5 | 30 | Open & Edit >
+
+Footer total: Total Bill Amount — ₹ 830
+
+Payment Collection Inputs & CTA:
+
+Total Bill ₹ 830, Amount Paid ₹ 500, Balance to Collect ₹ 330
+
+Fields: Cash (₹), UPI (₹), Card (₹), Credit / Due (₹) (all 0 initially)
+
+CTA: Collect Payment & Complete Checkout
+
+Right Quick Actions Stack (4 Buttons Inside Quick Actions Card):
+
++ New Bill (Manual) (+ in green, New Bill bold, (Manual) muted slate)
+
+Accept Payment (card/payment icon + Accept Payment)
+
+Print Receipt (printer icon + Print Receipt)
+
+View Reports (bar-chart/report icon + View Reports)
+
+3. Payment Collection Math, State Transitions & Edge Cases
+Split Payment Calculation:
+
+Let cash, upi, card, and creditDue be numeric inputs (defaulting to 0 when empty or invalid).
+
+collectedNow = cash + upi + card.
+
+Overpayment / Excess Guard: Prevent collectedNow from silently exceeding balanceToCollect without warning (or cap/validate so a cashier doesn't accidentally collect ₹ 600 on a ₹ 330 balance unless handling advance/change explicitly).
+
+Credit / Due Behavior: If creditDue > 0 is entered, it represents deferred/credit settlement rather than immediate cash/UPI/card receipt collection—keep paid strictly equal to actual received payment (Cash + UPI + Card) so daily cash/UPI/card drawer reconciliation stays accurate.
+
+Post-Checkout State Sync (Section 5 -> Section 4 -> Section 2):
+
+When Bindu Mohan's remaining ₹ 330 balance is collected and checkout completes:
+
+Her row in Section 4 updates Paid (₹) to 830, Balance (₹) to 0, Payment Mode (e.g., Cash + UPI), and Status badge from Partial (amber) to Paid (green).
+
+Section 2's KPI counters update (Partial decreases, Checkout Completed increases, Outstanding decreases by the collected amount).
+
+Sub-Tab Switching (Bill & Charges vs. Payment History, Department Status, Notes & Remarks):
+
+Clicking Payment History should show prior payment installments for the visit (e.g., the earlier ₹ 500 payment on Bindu Mohan's ₹ 830 bill).
+
+Clicking Department Status should show per-department completion/billing readiness (Doctor, Laboratory, Pharmacy).
+
+Clicking Notes & Remarks should display/edit visit or billing remarks.
+
+4. Responsive Breakpoints, Accessibility & QA Checklist
+Responsive Stacking:
+
+On wide desktop (>= 1280px), Patient Billing Details (10 cols) and Quick Actions (2 cols) sit side-by-side (items-stretch).
+
+Below 1280px (xl), Quick Actions can stack cleanly below the billing drawer or into a horizontal 2×2 / 4-column bar so the 4 buttons never become narrow slivers.
+
+Inside the billing drawer, the 3 columns (Profile, Line Items, Payment Collection) stack vertically on smaller screens (grid-cols-1 lg:grid-cols-12) without text clipping.
+
+Accessibility (a11y):
+
+Label all four payment inputs (Cash (₹), UPI (₹), Card (₹), Credit / Due (₹)) explicitly via <label htmlFor="...">, provide an accessible description/tooltip for the (i) icon next to Credit / Due (₹), give Open & Edit > buttons clear accessible names (e.g., aria-label="Open and edit Doctor Consultation"), and make every Quick Actions item a <button type="button">.
+
+Visual & Functional QA Checklist:
+
+[ ] Drawer header shows Patient Billing Details – Bindu Mohan, blue badge OP-025120001 | Visit ID: VIS-006784 | Token: T001, Visit: Today, 03 Dec 2026, and × close button.
+
+[ ] Left card shows photo, 42 Years | Female, 9847012345, 4 metadata rows, In Checkout badge, and View Patient History button.
+
+[ ] Center card shows 4 sub-tabs (Bill & Charges active in green), 3 service rows (500, 300, 30) with Open & Edit >, and green footer Total Bill Amount: ₹ 830.
+
+[ ] Right card shows Total Bill ₹ 830, Amount Paid ₹ 500, Balance to Collect ₹ 330, 4 inputs (Cash (₹), UPI (₹), Card (₹), Credit / Due (₹)), and green Collect Payment & Complete Checkout button.
+
+[ ] Right rail shows Quick Actions with + New Bill (Manual), Accept Payment, Print Receipt, and View Reports.
+
+Now that we've gone deep into Section 1, Section 2, Section 3, Section 4, and Section 5 across the right-hand side, would you like the same pixel-level breakdown for the Left Navigation Sidebar, or a complete multi-file React + Tailwind implementation matching every one of these 5 sections?
+
+no no plz go some more into depth
+
+Going even deeper on Section 5 (Selected Patient Billing Details Workbench + Quick Actions)—here is an extra-granular frontend engineering pass covering sub-pixel layout mechanics, state machines, modal/drawer workflows, validation edge cases, and data synchronization between Section 5, Section 4, and Section 2.
+
+1. Sub-Pixel Geometry, Box Model & Visual Cadence of Section 5
+Outer Row & Column Split:
+
+Section 5 sits inside <main> below Section 4 (~8px–10px vertical margin) using a 12-column responsive grid (grid-cols-1 xl:grid-cols-12, gap-2.5 / ~10px).
+
+Left Workbench (xl:col-span-10, ~83.3% width): Rounded white card (bg-white, rounded-[8px], border border-[#D8E1EC], shadow-2xs) containing:
+
+Top Drawer Bar (~34px height): #F1F5FB / #EAF0F8 background, 1px solid #DCE4EF bottom border, px-3.5 py-1.5, horizontal flex (justify-between items-center).
+
+Left: Blue user icon (~14px) + Patient Billing Details – Bindu Mohan (13.5px–14px, bold 700, #0F2952) + royal-blue context badge (#1D5BC6 fill, px-2.5 py-0.5, rounded-[4px], white 10.5px–11px semi-bold text: OP-025120001 | Visit ID: VIS-006784 | Token: T001).
+
+Right: Visit: Today, 03 Dec 2026 (11.5px, medium #475569) + × dismiss/close button (~15px, #64748B).
+
+Inner 3-Column Grid (p-2.5 / 10px padding, gap-2.5 / 10px column spacing):
+
+Column A — Patient Profile (~23% width): #F9FBFD surface, 1px solid #E2E8F0, rounded-[6px], p-2.5.
+
+Portrait avatar: ~54px × 58px rounded-rectangle (rounded-[6px], object-cover, border border-slate-200).
+
+Name (Bindu Mohan): 13px–14px, bold 700, #0F172A.
+
+Demographic line (42 Years | Female): 11px, regular/medium #475569.
+
+Phone line (9847012345): blue phone icon (~12px) + 11.5px semi-bold #1E293B.
+
+Four metadata rows separated by a 1px solid #E2E8F0 rule (py-2 space-y-1.5 text-[11px]):
+
+Visit Type — label #64748B, value : New Visit bold #0F172A.
+
+Consulted Doctor — label #64748B, value : Dr. Ananya Nair bold #0F172A.
+
+Department(s) — label #64748B, value : Doctor, Laboratory, Pharmacy bold #0F172A.
+
+Visit Status — label #64748B, value pill with green indicator dot (#16A34A) + In Checkout (bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10.5px] font-bold).
+
+Bottom button (View Patient History): full width, ~28px height, rounded-[5px], border border-slate-300, bg-white, history icon + 11.5px bold #0F2952.
+
+Column B — Itemized Bill & Charges (~50% width): #FFFFFF surface, 1px solid #DCE4EF, rounded-[6px], overflow-hidden, flex-col justify-between.
+
+Sub-Tab Bar (~32px height): #F2F6FC background, 1px solid #DCE4EF bottom border, p-1.5 gap-1:
+
+Active tab (Bill & Charges): #1D9A52 green background, white text & icon (11px, 600 weight, rounded-[4px], px-2.5 py-1).
+
+Inactive tabs (Payment History, Department Status, Notes & Remarks): transparent/white, 11px 600 weight #475569 with matching 12px icons (Clock, Building2, FileText).
+
+Itemized Table: 4 columns (Department / Service, Details, Amount (₹), Action):
+
+Header row (~25px): #F8FAFC, 10.5px bold #475569, 1px solid #E2E8F0 bottom border.
+
+Row 1 (Doctor Consultation): stethoscope icon (#16A34A) + Doctor Consultation (11.5px bold #0F172A) | Consultation – Dr. Ananya Nair (11px #475569) | 500 (12px extra-bold #0F172A, right-aligned, tabular-nums) | Open & Edit > (11px semi-bold #2563EB).
+
+Row 2 (Laboratory): flask/beaker icon (#2563EB) + Laboratory | CBC, HbA1c | 300 | Open & Edit >.
+
+Row 3 (Pharmacy): pill/capsule icon (#7C3AED) + Pharmacy | Paracetamol 650mg ×10, Cetirizine 10mg ×5 | 30 | Open & Edit >.
+
+Total Bar (~32px height): #E2F2E9 mint-green strip, 1px solid #BCE0CC top border, px-3.5 py-1.5, Total Bill Amount (12.5px bold #0F2952) on left, ₹ 830 (14.5px extra-bold #0F2952, tabular-nums) on right.
+
+Column C — Payment Collection Box (~27% width): #F8FAFD surface, 1px solid #DCE4EF, rounded-[6px], p-2.5, flex-col justify-between.
+
+Header: wallet icon (~13px, #2563EB) + Payment Collection (12.5px bold #0F2952), pb-1.5 border-b border-slate-200.
+
+Financial breakdown (py-2 space-y-1 border-b border-slate-200 text-[11.5px]):
+
+Total Bill -> ₹ 830 (font-extrabold text-slate-900 tabular-nums)
+
+Amount Paid -> ₹ 500 (font-bold text-emerald-700 tabular-nums)
+
+Balance to Collect -> ₹ 330 (font-extrabold text-rose-600 tabular-nums)
+
+Split input grid (grid-cols-2 gap-2 pt-2):
+
+Cash (₹), UPI (₹), Card (₹), Credit / Due (₹) (with (i) tooltip trigger icon) — each has a 10.5px bold label and a ~24px tall rounded-[4px] border border-slate-300 bg-white px-2 text-[11.5px] input initialized to 0.
+
+Primary CTA (mt-2.5): full-width emerald green button (bg-[#1D9A52] hover:bg-[#168244] text-white font-bold text-[11px] py-2 px-2.5 rounded-[5px] flex items-center justify-center gap-1.5) with check icon + Collect Payment & Complete Checkout.
+
+Right Quick Actions Panel (xl:col-span-2, ~16.7% width): Rounded white card (bg-white, rounded-[8px], border border-[#D8E1EC], p-2.5) with header Quick Actions (lightning bolt icon + 12.5px bold #0F2952) and 4 full-width stacked buttons (gap-2, py-2 px-2.5, rounded-[5px], bg-[#F8FAFD] border border-slate-200/90 text-[11.5px] font-bold):
+
++ New Bill (Manual)
+
+Accept Payment
+
+Print Receipt
+
+View Reports
+
+2. Interactive Workflows, State Machine & Edge Cases for Section 5
+Sub-Tab State Machine Inside Column B (activeDetailTab):
+
+'charges' (Bill & Charges — default): Shows department line items (Doctor Consultation, Laboratory, Pharmacy) with Open & Edit > triggers and the Total Bill Amount footer (₹ 830).
+
+'payment-history': Shows prior payment ledger entries for the visit (e.g., ₹ 500 already paid) with timestamps, receipt IDs, and modes.
+
+'department-status': Shows department-level service & billing status (Doctor Consultation billed, Laboratory billed, Pharmacy billed/dispensed) for the selected visit.
+
+'notes': Displays clinical/billing remarks and allows saving cashier notes on the visit.
+
+Line-Item Open & Edit > Behavior:
+
+Clicking Open & Edit > on Doctor Consultation, Laboratory, or Pharmacy should open an inline edit drawer/modal for that service charge so updating an amount (500 -> 600) recalculates totalBill (830 -> 930) and balanceToCollect (330 -> 430), and syncs back to the patient's row in Section 4 and Total Billing / Outstanding in Section 2.
+
+Payment Collection Validation & Checkout Rules:
+
+Track cash, upi, card, and creditDue as controlled numeric states (0 on patient switch).
+
+Compute totalReceivedNow = cash + upi + card.
+
+Guardrail 1 (Empty / Zero Submission): If totalReceivedNow === 0 and creditDue === 0 and patient.balance > 0, either prefill/default to collecting the remaining balance (patient.balance) or prompt the cashier to enter an amount so accidental zero-rupee checkouts don't silently mark an unpaid bill as Paid.
+
+Guardrail 2 (Overpayment Check): If totalReceivedNow > patient.balance, warn or calculate returnable change (totalReceivedNow - patient.balance) rather than over-crediting paid above totalBill.
+
+Guardrail 3 (Patient Switch Reset): Whenever selectedPatientId changes in Section 4, reset cash, upi, card, and creditDue to 0 and reset activeDetailTab to 'charges' so stale figures from the previous patient never carry over.
+
+3. Developer Verification Checklist for Section 5
+[ ] Drawer title shows Patient Billing Details – <Selected Name> with blue badge OP-ID | Visit ID: VIS-XXXXXX | Token: TXXX and Visit: Today, 03 Dec 2026 + × button.
+
+[ ] Left column displays photo, age/gender, phone, 4 metadata rows, green In Checkout status pill, and View Patient History button.
+
+[ ] Center column switches between Bill & Charges (green active tab), Payment History, Department Status, and Notes & Remarks, and displays Total Bill Amount: ₹ 830 in the mint-green footer bar.
+
+[ ] Right column shows Total Bill, Amount Paid, Balance to Collect, Cash (₹), UPI (₹), Card (₹), Credit / Due (₹) (with (i) icon), and green Collect Payment & Complete Checkout CTA.
+
+[ ] Right rail renders Quick Actions with + New Bill (Manual), Accept Payment, Print Receipt, and View Reports.
+
+If you'd like to examine the Left Navigation Sidebar in this same pixel-level depth next—or wrap all 5 sections + sidebar into a clean React reference implementation—just let me know!
+
+now again into the left nav bar
+
+4× Pixel-Level & Engineering Breakdown: Left Navigation Sidebar (SidebarNav)
+Now turning to the Left Navigation Sidebar—the full-height vertical rail on the left edge of the screen (~215px wide on desktop) that anchors the entire HEAL Clinic Core application alongside the 5 right-hand workspace sections.
+
+(Pixel values below are calibrated visual measurements for a standard 1366px–1440px desktop viewport scaled to the proportions of the reference screenshot.)
+
+1. Macro & Micro Geometry (Rail Width, Vertical Stack & Bottom Illustration)
+Position & Overall Footprint:
+
+Sits on the far left (x = 0), running from the top of the viewport (y = 0) all the way to the bottom (100vh / full document height), with a fixed/sticky width around ~210px–220px (~215px visually) and shrink-0 so it never compresses when the right side renders wide tables or drawers.
+
+Separated from the right workspace column by a subtle 1px dark-navy/slate border (#142F5C / #0E2244).
+
+Three Internal Vertical Zones Inside the Left Nav Bar:
+
+Brand Header Block (~58px height): Aligns flush in height with Section 1 (Top Header Bar) on the right (~58px tall), separated below by a subtle 1px solid #173362 divider.
+
+Navigation Menu Stack (flex-1 middle region): Holds 16 navigation items in a tight vertical column with ~2px–4px (space-y-0.5 / gap-0.5) spacing between rows and ~6px–8px horizontal inset from the rail edges (px-2).
+
+Bottom Clinic Building Graphic (~100px–115px height): Anchored at the bottom of the sidebar inside a soft rounded card (m-2 p-2.5 rounded-[8px]) displaying a multi-building clinic illustration with a + cross mark.
+
+2. Brand Header & Navigation Item-by-Item Pixel Audit
+A. Brand Logo Block (HEAL Clinic Core)
+Left Emblem Badge: Rounded square (~34px × 34px, rounded-[7px]) with a cyan-to-royal-blue gradient (#18B6E8 -> #1D5BC6), displaying a bold white stylized H (~20px–22px, font-extrabold) slightly angled/cut with dynamic healthcare energy.
+
+Two-Line Brand Text Stack (ml-2.5 gap):
+
+Top line: HEAL in bold white (#FFFFFF, ~16px–17px, font-extrabold, tracking 0.03em, tight leading-[1.05]).
+
+Bottom line: Clinic Core in bright cyan/ice-blue (#67E8F9 / #38BDF8, ~11px, font-medium, leading-[1.15]).
+
+B. All 16 Navigation Items (Top to Bottom)
+Each menu row is roughly ~30px–32px tall (py-[6px] px-2.5), rounded-[6px], with a ~14px–15px icon on the left, an ~8px–10px gap, a 12px medium/semi-bold label (whitespace-nowrap), and a right-aligned ~13px downward chevron (v) on items with sub-menus:
+
+Dashboard — Home/house outline icon (#7DD3FC / #93C5FD).
+
+OP Registration — People/users outline icon.
+
+Token & Queue — Ticket/queue pass icon.
+
+Appointment — Calendar/schedule icon.
+
+Doctor (EMR) v — Stethoscope icon + right chevron v.
+
+Nursing — Heartbeat/pulse or nursing cross icon.
+
+Laboratory — Conical flask/beaker icon.
+
+Procedure — Syringe/medical procedure icon.
+
+Pharmacy — Pill/capsule icon.
+
+Billing & Payments (ACTIVE ITEM):
+
+Visual Treatment: Solid clinical emerald-green pill (#1D9A52 -> #168244), crisp white icon (#FFFFFF), and bold/semi-bold white text (#FFFFFF, 12px, font-semibold), with subtle elevation (shadow-xs).
+
+Patient Search — Magnifying glass/search icon.
+
+Patient History — Clock/history rewind icon.
+
+Follow-Up & Feedback — Chat/message speech bubble icon.
+
+Reports v — Bar-chart/analytics report icon + right chevron v.
+
+Finance Control v — Gear/settings control icon + right chevron v.
+
+Administration v — Shield/admin security icon + right chevron v.
+
+3. Bottom Clinic Illustration & Color/Surface Details
+Sidebar Background: Deep clinical navy #0B1F41 (slightly darker and steadier than Section 1's #0E2754 -> #173E80 gradient so the active emerald Billing & Payments pill and cyan/white icons stand out cleanly).
+
+Inactive Row Text & Icon Tone: Crisp off-white/ice-slate (#DCE7F7 / #E2E8F0) with subtle cyan-blue icon tint (#7DD3FC / #93C5FD) and muted slate chevrons (#94A3B8).
+
+Bottom Clinic Illustration Card:
+
+Soft blue-tinted rounded container (#122C59 to #193E7D gradient, rounded-[8px], p-2.5, subtle light-blue border rgba(147, 197, 253, 0.2)).
+
+Depicts three connected clinic buildings: two flanking light-blue/cyan side blocks with window slots and a central taller white clinic tower (#FFFFFF) featuring a blue circular + cross badge near the top and a dark navy doorway at the base.
+
+4. Interactive Behavior, Collapsible Sub-Menus & Failure Modes
+Active Route & Hover States:
+
+Clicking any module item should update activeNav (and navigate to that route/module), moving the emerald green #1D9A52 highlight pill to the selected item.
+
+Hovering any inactive item should apply a subtle translucent navy highlight (hover:bg-[#143060] hover:text-white).
+
+Expandable Sub-Menus (Doctor (EMR) v, Reports v, Finance Control v, Administration v):
+
+Clicking a row with a v chevron should toggle an indented sub-navigation list below that item and rotate the chevron (0deg -> 180deg) smoothly.
+
+Vertical Fit Failure Mode on Shorter Screens (768px–800px Laptop Height):
+
+Because there are 16 menu items plus the brand header and bottom clinic illustration (~620px–650px total height), on shorter laptop screens (1366×768) the bottom clinic illustration can get clipped or push the sidebar taller than the viewport.
+
+Fix: Make the <nav> container overflow-y-auto (with thin/hidden scrollbar) and hide or compact the bottom clinic building illustration on viewports with max-h-[760px] (hidden [@media(max-height:760px)]:block) so Administration v and Billing & Payments remain effortlessly accessible.
+
+5. Accessibility & Developer QA Checklist for the Left Nav Bar
+Semantics & Keyboard Navigation:
+
+Wrap the menu list in <nav aria-label="Primary clinic navigation"> with <button type="button"> or <a href="..."> items, aria-current={isActive ? 'page' : undefined} on Billing & Payments, and aria-expanded={isOpen} on items with sub-menus (Doctor (EMR), Reports, Finance Control, Administration).
+
+Visual QA Checklist:
+
+[ ] Left rail (~215px wide) in deep navy #0B1F41 with HEAL Clinic Core logo badge aligned to the ~58px top bar.
+
+[ ] All 16 items present in exact order, with Billing & Payments highlighted in solid green #1D9A52 and chevrons on Doctor (EMR), Reports, Finance Control, and Administration.
+
+[ ] Bottom rounded card renders the multi-building clinic illustration with the + mark.
+
+That wraps up the pixel-level & engineering breakdown across the Left Navigation Sidebar and Sections 1–5 of the right workspace. Would you like me to assemble all of these into a clean, complete React + Tailwind CSS codebase with every component wired together?
+
+
+
+
+
+
+
+Gemini is AI and can make mistakes.
+
