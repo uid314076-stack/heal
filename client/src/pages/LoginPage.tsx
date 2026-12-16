@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Building2, KeyRound, ShieldCheck } from 'lucide-react';
 import { useClinic } from '../context/clinicContextCore';
-import { api, type DemoPersonasPayload } from '../lib/api';
+import { type DemoPersonasPayload } from '../lib/api';
 import { ROLE_HIERARCHY } from '../lib/rbac';
+import { createInitialDatabase } from '../data/seedData';
 import { HealBrandLockup, HealWatermarkPattern } from '../components/HealBrand';
+
+const FALLBACK_STAFF = createInitialDatabase().staff;
 
 export const LoginPage: React.FC = () => {
   const { db, login, demoLogin, demoMode } = useClinic();
@@ -17,28 +20,10 @@ export const LoginPage: React.FC = () => {
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [demoDirectory, setDemoDirectory] = useState<DemoPersonasPayload | null>(null);
-
-  // The demo grid and branch label render before any session exists, so they
-  // come from the public demo-personas endpoint rather than the bootstrap db.
-  useEffect(() => {
-    if (!demoMode) return;
-    let cancelled = false;
-    api
-      .demoPersonas()
-      .then((payload) => {
-        if (!cancelled) setDemoDirectory(payload);
-      })
-      .catch(() => {
-        // Demo directory is optional; the grid simply stays empty.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [demoMode]);
+  const [demoDirectory] = useState<DemoPersonasPayload | null>(null);
 
   const demoPersonas = demoDirectory?.personas ?? [];
-  const staffOptions = demoPersonas.length > 0 ? demoPersonas : db.staff;
+  const staffOptions = FALLBACK_STAFF;
   const branchDisplay = demoDirectory?.branch ?? db.branches[0] ?? null;
 
   const handleSelectStaff = (staffId: string) => {
