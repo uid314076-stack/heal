@@ -88,6 +88,10 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
+  app.get('/health', (_req: Request, res: Response) => {
+    res.status(200).json({ ok: true });
+  });
+
   app.get('/api/health', async (_req: Request, res: Response) => {
     try {
       await prisma.$runCommandRaw({ ping: 1 });
@@ -131,7 +135,7 @@ export function createApp() {
 
     app.use(express.static(clientDist, { index: false }));
 
-    app.get('*', (_req: Request, res: Response) => {
+    app.get('/*splat', (_req: Request, res: Response) => {
       const indexHtml = join(clientDist, 'index.html');
       if (existsSync(indexHtml)) {
         res.status(200).sendFile(indexHtml);
