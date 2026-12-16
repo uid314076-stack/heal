@@ -88,9 +88,11 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   if (!response.ok) {
     const container = payload as { error?: Partial<ApiErrorBody> } | null;
     const error = container?.error;
-    // 401 Unauthorized: redirect to login page
+    // 401 Unauthorized: redirect to login page (skip if already on /login)
     if (response.status === 401) {
-      window.location.href = '/login';
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
       throw new ApiError(
         response.status,
         error?.code ?? 'UNAUTHORIZED',
