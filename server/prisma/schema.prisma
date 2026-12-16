@@ -1075,7 +1075,7 @@ model NursingMedAdminOrder {
   doctorId           String
   route              NursingMedRoute
   summary            String           
-  prescriptionLineId String?          @unique
+  prescriptionLineId String?
   /// Snapshot of PrescriptionLine used by the current UI (medDetails).
   medDetails         Json
   status             NursingMedStatus @default(pending)
