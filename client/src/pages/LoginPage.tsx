@@ -16,6 +16,7 @@ export const LoginPage: React.FC = () => {
   const [selectedStaffId, setSelectedStaffId] = useState('');
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [demoDirectory, setDemoDirectory] = useState<DemoPersonasPayload | null>(null);
 
   // The demo grid and branch label render before any session exists, so they
@@ -52,16 +53,23 @@ export const LoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!empCode.trim() || !password) {
       setError('Enter employee code and password.');
       return;
     }
-    const result = await login(empCode.trim(), password, remember, branchId);
-    if (!result.ok || !result.user) {
-      setError(result.error || 'Sign in failed.');
-      return;
+    setSubmitting(true);
+    setError('');
+    try {
+      const result = await login(empCode.trim(), password, remember, branchId);
+      if (!result.ok || !result.user) {
+        setError(result.error || 'Sign in failed.');
+        return;
+      }
+      navigate(ROLE_HIERARCHY[result.user.role].landingRoute);
+    } finally {
+      setSubmitting(false);
     }
-    navigate(ROLE_HIERARCHY[result.user.role].landingRoute);
   };
 
   const quickLogin = async (staffId: string) => {
@@ -176,9 +184,10 @@ export const LoginPage: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="px-7 py-2.5 rounded-full bg-[#F5B461] hover:bg-[#EDA64B] text-white font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 shadow-sm cursor-pointer transition-colors"
+                  disabled={submitting}
+                  className="w-full sm:w-auto px-8 py-3 rounded-full bg-[#8B5A2B] hover:bg-[#6E451E] disabled:opacity-60 text-white font-extrabold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
                 >
-                  Sign In to Clinic
+                  {submitting ? 'SIGNING IN...' : 'SIGN IN'}
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
