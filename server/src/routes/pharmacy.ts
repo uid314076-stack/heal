@@ -115,12 +115,12 @@ pharmacyRouter.post(
         billingDept: 'pharmacy';
         description: string;
         qty: number;
-        unitPrice: Prisma.Decimal;
-        discount: Prisma.Decimal;
+        unitPrice: number;
+        discount: number;
         isCancelled: boolean;
       }> = [];
 
-      let totalDispensedAmount = new Prisma.Decimal(0);
+      let totalDispensedAmount = Number(0);
 
       for (const item of body.items) {
         const line = lineById.get(item.prescriptionLineId);
@@ -171,8 +171,8 @@ pharmacyRouter.post(
         }
 
         const unitPrice = medicine.unitPrice;
-        const amount = unitPrice.times(item.quantity);
-        totalDispensedAmount = totalDispensedAmount.plus(amount);
+        const amount = unitPrice * item.quantity;
+        totalDispensedAmount += amount;
 
         await tx.medicineBatch.update({
           where: { id: batch.id },
@@ -185,7 +185,7 @@ pharmacyRouter.post(
           description: `PHARM:${medicine.id} ${medicine.displayName || medicine.name}`,
           qty: item.quantity,
           unitPrice,
-          discount: new Prisma.Decimal(0),
+          discount: Number(0),
           isCancelled: false,
         });
       }

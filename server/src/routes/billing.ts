@@ -198,7 +198,7 @@ billingRouter.post(
         throw new AppError(
           400,
           'OVERPAYMENT_REJECTED',
-          `Payment amount (₹${(totalPaymentCents / 100).toFixed(2)}) exceeds the net payable amount (₹${(netCents / 100).toFixed(2)}). Please reduce the payment amount.`,
+          `Payment amount (â‚¹${(totalPaymentCents / 100).toFixed(2)}) exceeds the net payable amount (â‚¹${(netCents / 100).toFixed(2)}). Please reduce the payment amount.`,
         );
       }
 
@@ -209,7 +209,7 @@ billingRouter.post(
             data: {
               invoiceId: invoice.id,
               method: p.method,
-              amount: new Prisma.Decimal((toCents(p.amount) / 100).toFixed(2)),
+              amount: Number((toCents(p.amount) / 100).toFixed(2)),
               referenceNo: p.referenceNo || null,
               approvedBy: p.approvedBy || null,
               approvedById: p.method === 'credit_due' ? auth.staff.id : null,
@@ -225,7 +225,7 @@ billingRouter.post(
         await tx.invoice.update({
           where: { id: invoice.id },
           data: {
-            overallDiscount: new Prisma.Decimal(
+            overallDiscount: Number(
               (Number(invoice.overallDiscount) + body.extraDiscount).toFixed(2),
             ),
           },
@@ -276,7 +276,7 @@ billingRouter.post(
           entityType: 'invoice',
           entityId: invoice.id,
           branchId,
-          summary: `Collected ₹${(newPaymentCents / 100).toFixed(2)} payment on invoice ${invoice.invoiceNo}`,
+          summary: `Collected â‚¹${(newPaymentCents / 100).toFixed(2)} payment on invoice ${invoice.invoiceNo}`,
           metadata: {
             ...requestAuditContext(req),
             invoiceNo: invoice.invoiceNo,
@@ -349,8 +349,8 @@ billingRouter.post(
           billingDept: body.billingDept,
           description: body.description,
           qty: 1,
-          unitPrice: new Prisma.Decimal(body.amount.toFixed(2)),
-          discount: new Prisma.Decimal('0'),
+          unitPrice: Number(body.amount.toFixed(2)),
+          discount: Number('0'),
           sortOrder: (maxSort._max.sortOrder || 0) + 1,
         },
       });
@@ -364,7 +364,7 @@ billingRouter.post(
           entityType: 'invoiceItem',
           entityId: item.id,
           branchId,
-          summary: `Added manual charge ₹${body.amount.toFixed(2)} to invoice ${invoice.invoiceNo}`,
+          summary: `Added manual charge â‚¹${body.amount.toFixed(2)} to invoice ${invoice.invoiceNo}`,
           metadata: {
             ...requestAuditContext(req),
             invoiceNo: invoice.invoiceNo,
@@ -484,12 +484,12 @@ billingRouter.patch(
  * Returns cents for exact comparison.
  */
 function invoiceFinancials(invoice: {
-  items: Array<{ unitPrice: Prisma.Decimal; discount: Prisma.Decimal; qty: number; isCancelled: boolean }>;
-  overallDiscount: Prisma.Decimal;
-  payments: Array<{ method: string; amount: Prisma.Decimal }>;
-  refunds: Array<{ amount: Prisma.Decimal }>;
+  items: Array<{ unitPrice: number; discount: number; qty: number; isCancelled: boolean }>;
+  overallDiscount: number;
+  payments: Array<{ method: string; amount: number }>;
+  refunds: Array<{ amount: number }>;
 }) {
-  const toCents = (v: Prisma.Decimal | number): number => Math.round(Number(v) * 100);
+  const toCents = (v: number | number): number => Math.round(Number(v) * 100);
   const grossCents = invoice.items.reduce((s, i) => {
     if (i.isCancelled) return s;
     return s + toCents(i.unitPrice) * i.qty;
@@ -557,7 +557,7 @@ billingRouter.post(
         throw new AppError(
           400,
           'REFUND_EXCEEDS_COLLECTED',
-          `Refund amount ₹${(toCents(body.amount) / 100).toFixed(2)} exceeds the collectable amount ₹${(maxRefundableCents / 100).toFixed(2)} on this invoice.`,
+          `Refund amount â‚¹${(toCents(body.amount) / 100).toFixed(2)} exceeds the collectable amount â‚¹${(maxRefundableCents / 100).toFixed(2)} on this invoice.`,
         );
       }
 
@@ -565,7 +565,7 @@ billingRouter.post(
         data: {
           invoiceId: invoice.id,
           method: body.method,
-          amount: new Prisma.Decimal((toCents(body.amount) / 100).toFixed(2)),
+          amount: Number((toCents(body.amount) / 100).toFixed(2)),
           referenceNo: null,
           reason: body.reason,
           approvedBy: auth.staff.fullName,
@@ -592,7 +592,7 @@ billingRouter.post(
           entityType: 'refund',
           entityId: refund.id,
           branchId,
-          summary: `Refunded ₹${(toCents(body.amount) / 100).toFixed(2)} on invoice ${invoice.invoiceNo} (${body.reason})`,
+          summary: `Refunded â‚¹${(toCents(body.amount) / 100).toFixed(2)} on invoice ${invoice.invoiceNo} (${body.reason})`,
           metadata: {
             ...requestAuditContext(req),
             invoiceNo: invoice.invoiceNo,
@@ -678,7 +678,7 @@ billingRouter.post(
       }),
     ]);
 
-    const toCents = (v: number | Prisma.Decimal): number => Math.round(Number(v) * 100);
+    const toCents = (v: number | number): number => Math.round(Number(v) * 100);
     const shiftCashInCents = payments.reduce((s, p) => s + toCents(p.amount), 0);
     const shiftCashOutCents = refunds.reduce((s, r) => s + toCents(r.amount), 0);
     const openingCents = toCents(body.openingFloat);
@@ -691,13 +691,13 @@ billingRouter.post(
         branchId,
         staffId: auth.staff.id,
         staffName: auth.staff.fullName,
-        openingFloat: new Prisma.Decimal((openingCents / 100).toFixed(2)),
-        expectedDrawer: new Prisma.Decimal((expectedCents / 100).toFixed(2)),
-        countedPhysical: new Prisma.Decimal((countedCents / 100).toFixed(2)),
-        variance: new Prisma.Decimal((varianceCents / 100).toFixed(2)),
+        openingFloat: Number((openingCents / 100).toFixed(2)),
+        expectedDrawer: Number((expectedCents / 100).toFixed(2)),
+        countedPhysical: Number((countedCents / 100).toFixed(2)),
+        variance: Number((varianceCents / 100).toFixed(2)),
         handoverTo: body.handoverTo,
         notes: body.notes || null,
-        denominations: body.denominations == null ? Prisma.JsonNull : body.denominations,
+        denominations: body.denominations == null ? null : body.denominations,
       },
     });
 
@@ -710,7 +710,7 @@ billingRouter.post(
         entityType: 'cashHandover',
         entityId: handover.id,
         branchId,
-        summary: `Cash handover recorded: counted ₹${(countedCents / 100).toFixed(2)} vs expected ₹${(expectedCents / 100).toFixed(2)} (variance ₹${(varianceCents / 100).toFixed(2)})`,
+        summary: `Cash handover recorded: counted â‚¹${(countedCents / 100).toFixed(2)} vs expected â‚¹${(expectedCents / 100).toFixed(2)} (variance â‚¹${(varianceCents / 100).toFixed(2)})`,
         metadata: {
           ...requestAuditContext(req),
           openingFloat: openingCents / 100,

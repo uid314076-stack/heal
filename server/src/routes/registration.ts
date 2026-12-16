@@ -743,7 +743,7 @@ registrationRouter.post(
       if (!isOutpatient) {
         items.push({
           billingDept: 'doctor',
-          description: `Consultation – ${doctor.fullName} (${body.visitType})${
+          description: `Consultation â€“ ${doctor.fullName} (${body.visitType})${
             approvedBy ? ` [Disc Auth: ${approvedBy}]` : ''
           }`,
           qty: 1,
@@ -763,7 +763,7 @@ registrationRouter.post(
               : 'laboratory';
         items.push({
           billingDept: purposeDept,
-          description: `Outpatient Walk-in — ${body.outpatientPurpose ?? 'Laboratory'}`,
+          description: `Outpatient Walk-in â€” ${body.outpatientPurpose ?? 'Laboratory'}`,
           qty: 1,
           unitPrice: 0,
           discount: 0,
@@ -826,15 +826,15 @@ registrationRouter.post(
           items: {
             create: items.map((item, index) => ({
               ...item,
-              unitPrice: new Prisma.Decimal((item.unitPrice / 100).toFixed(2)),
-              discount: new Prisma.Decimal((item.discount / 100).toFixed(2)),
+              unitPrice: Number((item.unitPrice / 100).toFixed(2)),
+              discount: Number((item.discount / 100).toFixed(2)),
               sortOrder: index,
             })),
           },
           payments: {
             create: payments.map((p) => ({
               method: p.method,
-              amount: new Prisma.Decimal((toCents(p.amount) / 100).toFixed(2)),
+              amount: Number((toCents(p.amount) / 100).toFixed(2)),
               referenceNo: optionalText(p.referenceNo) ?? null,
               approvedBy:
                 p.method === 'credit_due'
@@ -1242,7 +1242,7 @@ registrationRouter.patch(
         data: {
           patientId: patient.id,
           category: 'Front_Desk',
-          text: `Profile Amendment (${amendmentReason.trim()}) — ${new Date().toISOString().slice(0, 10)}`,
+          text: `Profile Amendment (${amendmentReason.trim()}) â€” ${new Date().toISOString().slice(0, 10)}`,
           createdBy: auth.staff.fullName,
           createdById: auth.staff.id,
         },

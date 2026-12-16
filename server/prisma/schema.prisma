@@ -1,12 +1,12 @@
 // HEAL Aesthetic Clinic - Phase 1 database schema
-// PostgreSQL + Prisma. Money is Decimal(10,2); all tables carry createdAt/updatedAt.
+// PostgreSQL + Prisma. Money is Float(10,2); all tables carry createdAt/updatedAt.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
@@ -334,7 +334,7 @@ enum RegistrationDraftKind {
 // ---------------------------------------------------------------------------
 
 model Branch {
-  id                String            @id @default(cuid())
+  id                String            @id @default(cuid()) @map("_id")
   code              String            @unique
   name              String
   city              String
@@ -372,7 +372,7 @@ model Branch {
 }
 
 model Department {
-  id                String   @id @default(cuid())
+  id                String   @id @default(cuid()) @map("_id")
   branchId          String
   code              String   @unique
   name              String
@@ -389,7 +389,7 @@ model Department {
 }
 
 model StaffUser {
-  id                String    @id @default(cuid())
+  id                String    @id @default(cuid()) @map("_id")
   employeeCode      String    @unique
   fullName          String
   role              StaffRole
@@ -400,9 +400,9 @@ model StaffUser {
   departmentId      String?
   qualification     String?
   slotDurationMin   Int?
-  consultFeeNew     Decimal?  @db.Decimal(10, 2)
-  consultFeeRevisit Decimal?  @db.Decimal(10, 2)
-  consultFeeRenewal Decimal?  @db.Decimal(10, 2)
+  consultFeeNew     Float?  
+  consultFeeRevisit Float?  
+  consultFeeRenewal Float?  
   passwordHash      String
   lockPinHash       String?
   active            Boolean   @default(true)
@@ -466,7 +466,7 @@ model StaffUser {
 }
 
 model DoctorDutyStatus {
-  doctorId  String     @id
+  doctorId  String     @id @map("_id")
   status    DutyStatus
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
@@ -475,7 +475,7 @@ model DoctorDutyStatus {
 }
 
 model DeptAssignment {
-  id          String   @id @default(cuid())
+  id          String   @id @default(cuid()) @map("_id")
   branchId    String
   stationName String
   staffName   String
@@ -488,12 +488,12 @@ model DeptAssignment {
 }
 
 model ServiceMaster {
-  id                 String      @id @default(cuid())
+  id                 String      @id @default(cuid()) @map("_id")
   code               String      @unique
   name               String
   billingDept        BillingDept
   procedureType      String?
-  defaultRate        Decimal     @db.Decimal(10, 2)
+  defaultRate        Float     
   consentRequired    ConsentType
   defaultDurationMin Int?
   isActive           Boolean     @default(true)
@@ -505,14 +505,14 @@ model ServiceMaster {
 }
 
 model ConsumableMaster {
-  id                  String   @id @default(cuid())
+  id                  String   @id @default(cuid()) @map("_id")
   sku                 String   @unique
   name                String
   unit                String
-  defaultRate         Decimal  @db.Decimal(10, 2)
+  defaultRate         Float  
   requiresBatchExpiry Boolean
   batchNo             String
-  expiryDate          DateTime @db.Date
+  expiryDate          DateTime 
   qtyOnHand           Int
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
@@ -522,7 +522,7 @@ model ConsumableMaster {
 }
 
 model MedicineMaster {
-  id                  String   @id @default(cuid())
+  id                  String   @id @default(cuid()) @map("_id")
   name                String
   form                String
   displayName         String
@@ -530,7 +530,7 @@ model MedicineMaster {
   defaultFrequency    String
   isChronicRefillable Boolean
   requiresObservation Boolean
-  unitPrice           Decimal  @db.Decimal(10, 2)
+  unitPrice           Float  
   isActive            Boolean  @default(true)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
@@ -539,10 +539,10 @@ model MedicineMaster {
 }
 
 model MedicineBatch {
-  id           String   @id @default(cuid())
+  id           String   @id @default(cuid()) @map("_id")
   medicineId   String
   batchNo      String
-  expiryDate   DateTime @db.Date
+  expiryDate   DateTime 
   qtyAvailable Int
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -554,21 +554,21 @@ model MedicineBatch {
 }
 
 model AllergyMaster {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   name      String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model ComorbidityMaster {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   name      String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model ReasonOption {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   category  String
   value     String
   sortOrder Int      @default(0)
@@ -579,12 +579,12 @@ model ReasonOption {
 }
 
 model MessageTemplate {
-  id           String          @id @default(cuid())
+  id           String          @id @default(cuid()) @map("_id")
   code         String          @unique
   name         String
   source       FollowUpSource
   channel      TemplateChannel
-  bodyTemplate String          @db.Text
+  bodyTemplate String          
   containsPhi  Boolean         @default(false)
   isActive     Boolean         @default(true)
   createdAt    DateTime        @default(now())
@@ -596,14 +596,14 @@ model MessageTemplate {
 // ---------------------------------------------------------------------------
 
 model Patient {
-  id                     String    @id @default(cuid())
+  id                     String    @id @default(cuid()) @map("_id")
   pid                    String    @unique
   latestOpCode           String
   fullName               String
   mobile                 String
   alternatePhone         String?
   place                  String
-  dob                    DateTime  @db.Date
+  dob                    DateTime  
   dobIsEstimated         Boolean   @default(false)
   ageValue               Int
   ageUnit                AgeUnit
@@ -661,7 +661,7 @@ model Patient {
 }
 
 model PatientAllergy {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   patientId String
   name      String
   createdAt DateTime @default(now())
@@ -673,7 +673,7 @@ model PatientAllergy {
 }
 
 model PatientComorbidity {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   patientId String
   name      String
   createdAt DateTime @default(now())
@@ -685,7 +685,7 @@ model PatientComorbidity {
 }
 
 model PatientMedicine {
-  id            String                @id @default(cuid())
+  id            String                @id @default(cuid()) @map("_id")
   patientId     String
   medicineLabel String
   strength      String
@@ -701,7 +701,7 @@ model PatientMedicine {
 }
 
 model PatientDocument {
-  id           String   @id @default(cuid())
+  id           String   @id @default(cuid()) @map("_id")
   patientId    String
   docType      String
   title        String
@@ -713,7 +713,7 @@ model PatientDocument {
   mimeType     String?
   /// Legacy browser app stored base64 Data URLs in JSON. Kept for lossless mapping;
   /// production uploads should move bytes to file/object storage and keep metadata here.
-  dataUrl      String?  @db.Text
+  dataUrl      String?  
   storageKey   String?
   sizeBytes    Int?
   createdAt    DateTime @default(now())
@@ -726,10 +726,10 @@ model PatientDocument {
 }
 
 model PatientNote {
-  id          String              @id @default(cuid())
+  id          String              @id @default(cuid()) @map("_id")
   patientId   String
   category    PatientNoteCategory
-  text        String              @db.Text
+  text        String              
   createdById String?
   createdBy   String
   createdAt   DateTime            @default(now())
@@ -746,13 +746,13 @@ model PatientNote {
 // ---------------------------------------------------------------------------
 
 model Appointment {
-  id           String               @id @default(cuid())
+  id           String               @id @default(cuid()) @map("_id")
   aptCode      String               @unique
   branchId     String
   patientId    String
   departmentId String
   doctorId     String
-  slotDate     DateTime             @db.Date
+  slotDate     DateTime             
   session      SlotSession
   slotTime     String
   visitType    AppointmentVisitType
@@ -776,10 +776,10 @@ model Appointment {
 }
 
 model DoctorSlotBlock {
-  id        String        @id @default(cuid())
+  id        String        @id @default(cuid()) @map("_id")
   branchId  String
   doctorId  String
-  blockDate DateTime      @db.Date
+  blockDate DateTime      
   slotTime  String
   blockType SlotBlockType
   reason    String
@@ -793,7 +793,7 @@ model DoctorSlotBlock {
 }
 
 model Visit {
-  id                String             @id @default(cuid())
+  id                String             @id @default(cuid()) @map("_id")
   opCode            String             @unique
   visitCode         String             @unique
   branchId          String
@@ -844,10 +844,10 @@ model Visit {
 }
 
 model QueueToken {
-  id              String        @id @default(cuid())
+  id              String        @id @default(cuid()) @map("_id")
   visitId         String        @unique
   branchId        String
-  queueDate       DateTime      @db.Date
+  queueDate       DateTime      
   tokenNumber     String
   currentLocation QueueLocation
   status          QueueStatus   @default(waiting)
@@ -869,7 +869,7 @@ model QueueToken {
 }
 
 model TokenStageEvent {
-  id        String        @id @default(cuid())
+  id        String        @id @default(cuid()) @map("_id")
   tokenId   String
   location  QueueLocation
   enteredAt DateTime
@@ -884,9 +884,9 @@ model TokenStageEvent {
 }
 
 model TokenNote {
-  id          String   @id @default(cuid())
+  id          String   @id @default(cuid()) @map("_id")
   tokenId     String
-  note        String   @db.Text
+  note        String   
   createdById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -898,20 +898,20 @@ model TokenNote {
 }
 
 model VitalsRecord {
-  id              String          @id @default(cuid())
+  id              String          @id @default(cuid()) @map("_id")
   visitId         String          @unique
   patientId       String
   branchId        String
   bpSystolic      Int?
   bpDiastolic     Int?
   pulseBpm        Int?
-  tempC           Decimal?        @db.Decimal(5, 2)
+  tempC           Float?        
   spo2Pct         Int?
   spo2OnOxygen    Boolean         @default(false)
   respRate        Int?
-  weightKg        Decimal?        @db.Decimal(6, 2)
-  heightCm        Decimal?        @db.Decimal(6, 2)
-  bmi             Decimal?        @db.Decimal(5, 2)
+  weightKg        Float?        
+  heightCm        Float?        
+  bmi             Float?        
   bloodSugarType  BloodSugarType?
   bloodSugarMgdl  Int?
   painScore       Int?
@@ -920,7 +920,7 @@ model VitalsRecord {
   gcsMotor        Int?
   fallRisk        FallRisk?
   triage          TriageLevel     @default(routine)
-  remarks         String?         @db.Text
+  remarks         String?         
   status          VitalsStatus    @default(pending)
   assignedNurseId String?
   recordedById    String?
@@ -946,30 +946,30 @@ model VitalsRecord {
 // ---------------------------------------------------------------------------
 
 model Consultation {
-  id                         String             @id @default(cuid())
+  id                         String             @id @default(cuid()) @map("_id")
   branchId                   String
   visitId                    String             @unique
   patientId                  String
   doctorId                   String
   emrMode                    String?
-  chiefComplaints            String             @db.Text
+  chiefComplaints            String             
   complaintList              Json?
-  hpi                        String?            @db.Text
-  pastHistory                String?            @db.Text
-  examFindings               String?            @db.Text
-  clinicalNotes              String             @db.Text
+  hpi                        String?            
+  pastHistory                String?            
+  examFindings               String?            
+  clinicalNotes              String             
   icd10Code                  String
   diagnosisText              String
   secondaryDiagnoses         Json?
   adviceLines                Json?
-  allergyOverrideReason      String?            @db.Text
+  allergyOverrideReason      String?            
   orderedLabServiceIds       Json               @default("[]")
   orderedProcedureServiceIds Json               @default("[]")
   observationRequested       Boolean            @default(false)
   observationReason          String?
-  observationInstruction     String?            @db.Text
+  observationInstruction     String?            
   observationDurationMin     Int?
-  followupDate               DateTime?          @db.Date
+  followupDate               DateTime?          
   status                     ConsultationStatus @default(pending)
   signedAt                   DateTime?
   isSigned                   Boolean            @default(false)
@@ -988,9 +988,9 @@ model Consultation {
 }
 
 model ConsultationAddendum {
-  id             String   @id @default(cuid())
+  id             String   @id @default(cuid()) @map("_id")
   consultationId String
-  text           String   @db.Text
+  text           String   
   authorId       String?
   authorName     String
   createdAt      DateTime @default(now())
@@ -1006,7 +1006,7 @@ model ConsultationAddendum {
 /// pharmacy order. Nursing medication snapshots are stored on
 /// NursingMedAdminOrder.medDetails (Json) to preserve the original document.
 model PrescriptionLine {
-  id                  String           @id @default(cuid())
+  id                  String           @id @default(cuid()) @map("_id")
   consultationId      String?
   pharmacyOrderId     String?
   route               MedicationRoute?
@@ -1018,7 +1018,7 @@ model PrescriptionLine {
   durationDays        Int
   qty                 Int
   isChronicRefillable Boolean          @default(false)
-  instructions        String?          @db.Text
+  instructions        String?          
   ivfFluid            String?
   ivfVolumeMl         Int?
   flowRateMlHr        Int?
@@ -1029,7 +1029,7 @@ model PrescriptionLine {
   injRoute            String?
   adminMode           String?
   adminFluid          String?
-  adminNote           String?          @db.Text
+  adminNote           String?          
   sortOrder           Int              @default(0)
   createdAt           DateTime         @default(now())
   updatedAt           DateTime         @updatedAt
@@ -1042,12 +1042,12 @@ model PrescriptionLine {
 }
 
 model PharmacyOrder {
-  id            String              @id @default(cuid())
+  id            String              @id @default(cuid()) @map("_id")
   visitId       String
   patientId     String
   branchId      String
   doctorId      String
-  totalAmount   Decimal             @db.Decimal(10, 2)
+  totalAmount   Float             
   status        PharmacyOrderStatus @default(pending)
   dispensedById String?
   dispensedBy   String?
@@ -1068,13 +1068,13 @@ model PharmacyOrder {
 }
 
 model NursingMedAdminOrder {
-  id                 String           @id @default(cuid())
+  id                 String           @id @default(cuid()) @map("_id")
   visitId            String
   patientId          String
   branchId           String
   doctorId           String
   route              NursingMedRoute
-  summary            String           @db.Text
+  summary            String           
   prescriptionLineId String?          @unique
   /// Snapshot of PrescriptionLine used by the current UI (medDetails).
   medDetails         Json
@@ -1083,7 +1083,7 @@ model NursingMedAdminOrder {
   administeredById   String?
   administeredBy     String?
   administeredAt     DateTime?
-  adminNotes         String?          @db.Text
+  adminNotes         String?          
   pushedToBilling    Boolean          @default(false)
   orderedAt          DateTime
   createdAt          DateTime         @default(now())
@@ -1102,15 +1102,15 @@ model NursingMedAdminOrder {
 }
 
 model NursingMedConsumable {
-  id                String   @id @default(cuid())
+  id                String   @id @default(cuid()) @map("_id")
   nursingMedOrderId String
   consumableId      String
   itemName          String
   batchNo           String
   qty               Int
   unit              String
-  rate              Decimal  @db.Decimal(10, 2)
-  amount            Decimal  @db.Decimal(10, 2)
+  rate              Float  
+  amount            Float  
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -1121,14 +1121,14 @@ model NursingMedConsumable {
 }
 
 model NursingAdviceNote {
-  id               String              @id @default(cuid())
+  id               String              @id @default(cuid()) @map("_id")
   visitId          String
   patientId        String
   branchId         String
   doctorId         String?
   doctorName       String
   source           NursingAdviceSource
-  adviceText       String              @db.Text
+  adviceText       String              
   priority         AdvicePriority      @default(Routine)
   sentAt           DateTime
   acknowledgedById String?
@@ -1148,7 +1148,7 @@ model NursingAdviceNote {
 }
 
 model LabOrder {
-  id            String         @id @default(cuid())
+  id            String         @id @default(cuid()) @map("_id")
   visitId       String
   patientId     String
   branchId      String
@@ -1156,7 +1156,7 @@ model LabOrder {
   serviceId     String
   testName      String
   status        LabOrderStatus @default(pending)
-  resultSummary String?        @db.Text
+  resultSummary String?        
   abnormalFlag  Boolean?
   completedById String?
   completedBy   String?
@@ -1177,14 +1177,14 @@ model LabOrder {
 }
 
 model NursingProcedure {
-  id                   String               @id @default(cuid())
+  id                   String               @id @default(cuid()) @map("_id")
   visitId              String
   patientId            String
   branchId             String
   orderSource          ProcedureOrderSource
   orderedByDoctorId    String?
   nurseInitiatedReason String?
-  instruction          String?              @db.Text
+  instruction          String?              
   procedureType        String
   serviceId            String
   serviceName          String
@@ -1196,10 +1196,10 @@ model NursingProcedure {
   consentSignerName    String?
   preCondition         String
   postCondition        String
-  remarks              String               @db.Text
-  procedureFee         Decimal              @db.Decimal(10, 2)
-  consumablesTotal     Decimal              @db.Decimal(10, 2)
-  nextReviewDate       DateTime?            @db.Date
+  remarks              String               
+  procedureFee         Float              
+  consumablesTotal     Float              
+  nextReviewDate       DateTime?            
   status               ProcedureStatus      @default(pending)
   assignedNurseId      String?
   performedById        String?
@@ -1224,15 +1224,15 @@ model NursingProcedure {
 }
 
 model ProcedureConsumable {
-  id           String   @id @default(cuid())
+  id           String   @id @default(cuid()) @map("_id")
   procedureId  String
   consumableId String
   itemName     String
   batchNo      String
   qty          Int
   unit         String
-  rate         Decimal  @db.Decimal(10, 2)
-  amount       Decimal  @db.Decimal(10, 2)
+  rate         Float  
+  amount       Float  
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -1243,7 +1243,7 @@ model ProcedureConsumable {
 }
 
 model NursingObservation {
-  id                    String             @id @default(cuid())
+  id                    String             @id @default(cuid()) @map("_id")
   visitId               String
   patientId             String
   branchId              String
@@ -1252,7 +1252,7 @@ model NursingObservation {
   bayNo                 String
   reason                String
   clinicalDiagnosis     String
-  doctorInstruction     String             @db.Text
+  doctorInstruction     String             
   medicationOrProcedure String
   doseRouteFreq         String
   consentType           ConsentType
@@ -1263,17 +1263,17 @@ model NursingObservation {
   endedAt               DateTime?
   initialBp             String
   initialPulse          Int
-  initialTempC          Decimal            @db.Decimal(5, 2)
+  initialTempC          Float            
   initialSpo2           Int
   initialRespRate       Int
   initialPainScore      Int
   adverseReaction       Boolean            @default(false)
-  adverseDetails        String?            @db.Text
-  finalCondition        String             @db.Text
-  complications         String             @db.Text
+  adverseDetails        String?            
+  finalCondition        String             
+  complications         String             
   doctorReviewStatus    DoctorReviewStatus @default(Not_Required)
   disposition           String?
-  observationFee        Decimal            @db.Decimal(10, 2)
+  observationFee        Float            
   status                ObservationStatus  @default(waiting)
   assignedNurseId       String?
   recordedById          String?
@@ -1296,16 +1296,16 @@ model NursingObservation {
 }
 
 model ObservationVitalsEntry {
-  id            String   @id @default(cuid())
+  id            String   @id @default(cuid()) @map("_id")
   observationId String
   time          DateTime
   bp            String
   pulse         Int
   spo2          Int
-  tempC         Decimal  @db.Decimal(5, 2)
+  tempC         Float  
   respRate      Int?
   painScore     Int?
-  remarks       String   @db.Text
+  remarks       String   
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -1319,12 +1319,12 @@ model ObservationVitalsEntry {
 // ---------------------------------------------------------------------------
 
 model Invoice {
-  id              String        @id @default(cuid())
+  id              String        @id @default(cuid()) @map("_id")
   invoiceNo       String        @unique
   visitId         String?
   patientId       String
   branchId        String
-  overallDiscount Decimal       @default(0) @db.Decimal(10, 2)
+  overallDiscount Float       @default(0) 
   status          InvoiceStatus @default(pending)
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
@@ -1342,13 +1342,13 @@ model Invoice {
 }
 
 model InvoiceItem {
-  id           String      @id @default(cuid())
+  id           String      @id @default(cuid()) @map("_id")
   invoiceId    String
   billingDept  BillingDept
   description  String
   qty          Int         @default(1)
-  unitPrice    Decimal     @db.Decimal(10, 2)
-  discount     Decimal     @default(0) @db.Decimal(10, 2)
+  unitPrice    Float     
+  discount     Float     @default(0) 
   isCancelled  Boolean     @default(false)
   cancelReason String?
   sortOrder    Int         @default(0)
@@ -1361,10 +1361,10 @@ model InvoiceItem {
 }
 
 model Payment {
-  id            String        @id @default(cuid())
+  id            String        @id @default(cuid()) @map("_id")
   invoiceId     String
   method        PaymentMethod
-  amount        Decimal       @db.Decimal(10, 2)
+  amount        Float       
   referenceNo   String?
   approvedBy    String?
   approvedById  String?
@@ -1382,10 +1382,10 @@ model Payment {
 }
 
 model Refund {
-  id            String        @id @default(cuid())
+  id            String        @id @default(cuid()) @map("_id")
   invoiceId     String
   method        PaymentMethod
-  amount        Decimal       @db.Decimal(10, 2)
+  amount        Float       
   referenceNo   String?
   reason        String?
   approvedBy    String?
@@ -1404,14 +1404,14 @@ model Refund {
 }
 
 model CashHandover {
-  id              String   @id @default(cuid())
+  id              String   @id @default(cuid()) @map("_id")
   branchId        String
   staffId         String?
   staffName       String
-  openingFloat    Decimal? @db.Decimal(10, 2)
-  expectedDrawer  Decimal  @db.Decimal(10, 2)
-  countedPhysical Decimal  @db.Decimal(10, 2)
-  variance        Decimal  @db.Decimal(10, 2)
+  openingFloat    Float? 
+  expectedDrawer  Float  
+  countedPhysical Float  
+  variance        Float  
   handoverTo      String
   notes           String?
   denominations   Json?
@@ -1425,19 +1425,19 @@ model CashHandover {
 }
 
 model FollowUpTask {
-  id                String           @id @default(cuid())
+  id                String           @id @default(cuid()) @map("_id")
   branchId          String
   patientId         String
   visitId           String?
   source            FollowUpSource
-  reasonDetails     String           @db.Text
-  dueDate           DateTime         @db.Date
+  reasonDetails     String           
+  dueDate           DateTime         
   priority          FollowUpPriority
   assignedTo        String
   assignedToStaffId String?
   status            FollowUpStatus   @default(Pending)
   outcome           String?
-  lastContact       DateTime?        @db.Date
+  lastContact       DateTime?        
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 
@@ -1452,13 +1452,13 @@ model FollowUpTask {
 }
 
 model MessageLog {
-  id           String               @id @default(cuid())
+  id           String               @id @default(cuid()) @map("_id")
   taskId       String?
   patientId    String
   branchId     String
   channel      CommunicationChannel
   templateName String
-  messageBody  String               @db.Text
+  messageBody  String               
   status       MessageStatus
   sentById     String?
   sentBy       String
@@ -1476,13 +1476,13 @@ model MessageLog {
 }
 
 model FeedbackItem {
-  id           String    @id @default(cuid())
+  id           String    @id @default(cuid()) @map("_id")
   visitId      String
   patientId    String
   branchId     String
   doctorName   String
   rating       Int
-  comment      String    @db.Text
+  comment      String    
   resolved     Boolean   @default(false)
   submittedAt  DateTime
   resolvedAt   DateTime?
@@ -1501,7 +1501,7 @@ model FeedbackItem {
 
 /// Append-only. Phase 2+ code must never expose update/delete helpers for this model.
 model AuditLog {
-  id         String     @id @default(cuid())
+  id         String     @id @default(cuid()) @map("_id")
   actorId    String?
   actorName  String
   /// Null only for unauthenticated events (for example an unknown employee code at login).
@@ -1510,7 +1510,7 @@ model AuditLog {
   entityType String
   entityId   String?
   branchId   String?
-  summary    String     @db.Text
+  summary    String     
   metadata   Json?
   timestamp  DateTime   @default(now())
   createdAt  DateTime   @default(now())
@@ -1529,7 +1529,7 @@ model AuditLog {
 // ---------------------------------------------------------------------------
 
 model Session {
-  id             String    @id @default(cuid())
+  id             String    @id @default(cuid()) @map("_id")
   tokenHash      String    @unique
   staffId        String
   activeBranchId String
@@ -1550,7 +1550,7 @@ model Session {
 }
 
 model UserPreference {
-  staffId      String   @id
+  staffId      String   @id @map("_id")
   queuePrefs   Json?
   nursingPrefs Json?
   createdAt    DateTime @default(now())
@@ -1562,7 +1562,7 @@ model UserPreference {
 /// Key/value store for global feature/preferences values such as default
 /// queue_prefs and nursing_prefs migrated from browser localStorage.
 model SystemSetting {
-  key         String   @id
+  key         String   @id @map("_id")
   value       Json
   description String?
   createdAt   DateTime @default(now())
@@ -1570,7 +1570,7 @@ model SystemSetting {
 }
 
 model ClinicSettings {
-  id                         String   @id @default("default")
+  id                         String   @id @default("default") @map("_id")
   clinicName                 String
   tagline                    String
   phone                      String
@@ -1601,7 +1601,7 @@ model ClinicSettings {
 }
 
 model RegistrationDraft {
-  id        String                @id @default(cuid())
+  id        String                @id @default(cuid()) @map("_id")
   staffId   String?
   branchId  String
   kind      RegistrationDraftKind @default(live)
@@ -1620,6 +1620,7 @@ model RegistrationDraft {
 /// Incremented inside the same transaction that creates the owning record so
 /// numbers are never reused even if the record is later cancelled/deleted.
 model IdCounter {
+  id        String   @id @default(cuid()) @map("_id")
   branchId  String
   key       String
   period    String
@@ -1629,5 +1630,5 @@ model IdCounter {
 
   branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
 
-  @@id([branchId, key, period])
+  @@unique([branchId, key, period])
 }

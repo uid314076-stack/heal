@@ -90,7 +90,7 @@ export function createApp() {
 
   app.get('/api/health', async (_req: Request, res: Response) => {
     try {
-      await prisma.$queryRaw`SELECT 1`;
+      await prisma.$runCommandRaw({ ping: 1 });
       res.status(200).json({ ok: true, db: 'up' });
     } catch {
       res.status(503).json({ ok: true, db: 'down' });

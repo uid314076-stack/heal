@@ -12,7 +12,8 @@ export const LoginPage: React.FC = () => {
 
   const [empCode, setEmpCode] = useState('EMP-REC-014');
   const branchId = db.branches[0]?.id || '';
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState('Heal@123');
+  const [selectedStaffId, setSelectedStaffId] = useState('');
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
   const [demoDirectory, setDemoDirectory] = useState<DemoPersonasPayload | null>(null);
@@ -36,7 +37,18 @@ export const LoginPage: React.FC = () => {
   }, [demoMode]);
 
   const demoPersonas = demoDirectory?.personas ?? [];
+  const staffOptions = demoPersonas.length > 0 ? demoPersonas : db.staff;
   const branchDisplay = demoDirectory?.branch ?? db.branches[0] ?? null;
+
+  const handleSelectStaff = (staffId: string) => {
+    setSelectedStaffId(staffId);
+    const chosen = staffOptions.find((s) => s.id === staffId);
+    if (chosen) {
+      setEmpCode(chosen.employeeCode);
+      setPassword('Heal@123');
+      setError('');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,6 +105,22 @@ export const LoginPage: React.FC = () => {
               </p>
 
               <form onSubmit={handleSubmit} className="mt-6 space-y-3.5 max-w-sm">
+                <div>
+                  <label className="block text-xs font-semibold text-[#5C3A1B] mb-1">Select Staff Role (Auto-Fill)</label>
+                  <select
+                    value={selectedStaffId}
+                    onChange={(e) => handleSelectStaff(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DFD1BC] bg-[#FAF7F2] text-sm font-semibold text-[#24160C] focus:outline-none focus:ring-2 focus:ring-[#F5B461]"
+                  >
+                    <option value="">-- Choose Doctor / Nurse / Reception / Admin --</option>
+                    {staffOptions.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.fullName} — {ROLE_HIERARCHY[s.role].label} ({s.employeeCode})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <div>
                   <label className="block text-xs font-semibold text-[#5C3A1B] mb-1">Employee Code</label>
                   <div className="relative">

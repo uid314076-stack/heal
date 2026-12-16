@@ -38,7 +38,7 @@ emrRouter.use(authenticate, requireAuth, requireRole('doctor'));
 
 const NURSING_ROUTES = new Set(['IVF', 'Neb', 'Inj', 'Suppository']);
 
-function toCents(value: number | string | Prisma.Decimal): number {
+function toCents(value: number | string | number): number {
   return Math.round(Number(value) * 100);
 }
 
@@ -154,8 +154,8 @@ async function loadOwnedVisit(visitId: string, branchId: string, doctorId: strin
   return visit;
 }
 
-function jsonOrNull(value: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
-  if (value === undefined || value === null) return Prisma.JsonNull;
+function jsonOrNull(value: unknown): Prisma.InputJsonValue | null {
+  if (value === undefined || value === null) return null;
   return value as Prisma.InputJsonValue;
 }
 
@@ -343,7 +343,7 @@ function serializeNursingMedOrderSafePharmacy(order: {
   branchId: string;
   doctorId: string;
   items: Array<Record<string, unknown>>;
-  totalAmount: Prisma.Decimal;
+  totalAmount: number;
   status: string;
   dispensedBy: string | null;
   orderedAt: Date;
@@ -645,7 +645,7 @@ emrRouter.post('/:id/consultation/sign', async (req: Request, res: Response) => 
             patientId: visit.patientId,
             branchId,
             doctorId: auth.staff.id,
-            totalAmount: new Prisma.Decimal(rxTotalRupees.toFixed(2)),
+            totalAmount: Number(rxTotalRupees.toFixed(2)),
             status: 'pending',
             orderedAt: now,
             items: {
@@ -672,11 +672,11 @@ emrRouter.post('/:id/consultation/sign', async (req: Request, res: Response) => 
                 .join(' + ')}`
             : `Nebulization: ${r.medicineName} ${r.strength} (${r.frequency})`;
       } else if (route === 'Inj') {
-        summary = `Inj ${r.medicineName} ${r.strength} • ${r.injRoute || 'IV'} (${
+        summary = `Inj ${r.medicineName} ${r.strength} â€¢ ${r.injRoute || 'IV'} (${
           r.adminMode || 'Direct'
         }${r.adminFluid ? ` in ${r.adminFluid}` : ''})`;
       } else if (route === 'Suppository') {
-        summary = `Suppository: ${r.medicineName} ${r.strength} • ${r.frequency}`;
+        summary = `Suppository: ${r.medicineName} ${r.strength} â€¢ ${r.frequency}`;
       }
       let assignedNurseId = visit.assignedNurseId;
       if (!assignedNurseId) {
@@ -722,7 +722,7 @@ emrRouter.post('/:id/consultation/sign', async (req: Request, res: Response) => 
             doctorId: auth.staff.id,
             doctorName: doctor.fullName,
             source: 'EMR_Advice',
-            adviceText: adviceLines.join(' • '),
+            adviceText: adviceLines.join(' â€¢ '),
             priority: 'Routine',
             sentAt: now,
           },
@@ -763,7 +763,7 @@ emrRouter.post('/:id/consultation/sign', async (req: Request, res: Response) => 
             postCondition: '',
             remarks: '',
             procedureFee: srv.defaultRate,
-            consumablesTotal: new Prisma.Decimal('0.00'),
+            consumablesTotal: Number('0.00'),
             status: 'pending',
             assignedNurseId: visit.assignedNurseId ?? nurse?.id ?? null,
             orderedAt: now,
@@ -819,7 +819,7 @@ emrRouter.post('/:id/consultation/sign', async (req: Request, res: Response) => 
             expectedDurationMin: body.observationDurationMin ?? 30,
             initialBp: initialVitals.bp,
             initialPulse: initialVitals.pulse,
-            initialTempC: new Prisma.Decimal(
+            initialTempC: Number(
               (toCents(initialVitals.tempC) / 100).toFixed(2),
             ),
             initialSpo2: initialVitals.spo2,
@@ -830,7 +830,7 @@ emrRouter.post('/:id/consultation/sign', async (req: Request, res: Response) => 
             finalCondition: 'Stable',
             complications: 'None',
             doctorReviewStatus: 'Not_Required',
-            observationFee: new Prisma.Decimal('100.00'),
+            observationFee: Number('100.00'),
             status: 'waiting',
             assignedNurseId: visit.assignedNurseId ?? nurse?.id ?? null,
           },
@@ -888,7 +888,7 @@ emrRouter.post('/:id/consultation/sign', async (req: Request, res: Response) => 
             description: srv.name,
             qty: 1,
             unitPrice: srv.defaultRate,
-            discount: new Prisma.Decimal('0.00'),
+            discount: Number('0.00'),
             isCancelled: false,
             sortOrder: startOrder + i,
           },
@@ -987,7 +987,7 @@ function serializePharmacyOrderSafe(order: {
   branchId: string;
   doctorId: string;
   items: Array<Record<string, unknown>>;
-  totalAmount: Prisma.Decimal;
+  totalAmount: number;
   status: string;
   dispensedBy: string | null;
   orderedAt: Date;

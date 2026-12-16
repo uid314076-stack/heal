@@ -115,12 +115,12 @@ nursingRouter.post(
       ...(body.bpSystolic !== undefined ? { bpSystolic: body.bpSystolic } : {}),
       ...(body.bpDiastolic !== undefined ? { bpDiastolic: body.bpDiastolic } : {}),
       ...(body.pulseBpm !== undefined ? { pulseBpm: body.pulseBpm } : {}),
-      ...(body.tempC != null ? { tempC: new Prisma.Decimal(body.tempC.toFixed(2)) } : {}),
+      ...(body.tempC != null ? { tempC: Number(body.tempC.toFixed(2)) } : {}),
       ...(body.spo2Pct !== undefined ? { spo2Pct: body.spo2Pct } : {}),
       ...(body.spo2OnOxygen !== undefined ? { spo2OnOxygen: body.spo2OnOxygen } : {}),
       ...(body.respRate !== undefined ? { respRate: body.respRate } : {}),
-      ...(body.weightKg != null ? { weightKg: new Prisma.Decimal(body.weightKg.toFixed(2)) } : {}),
-      ...(body.heightCm != null ? { heightCm: new Prisma.Decimal(body.heightCm.toFixed(2)) } : {}),
+      ...(body.weightKg != null ? { weightKg: Number(body.weightKg.toFixed(2)) } : {}),
+      ...(body.heightCm != null ? { heightCm: Number(body.heightCm.toFixed(2)) } : {}),
       ...(body.bloodSugarType !== undefined ? { bloodSugarType: body.bloodSugarType } : {}),
       ...(body.bloodSugarMgdl !== undefined ? { bloodSugarMgdl: body.bloodSugarMgdl } : {}),
       ...(body.painScore !== undefined ? { painScore: body.painScore } : {}),
@@ -220,8 +220,8 @@ nursingRouter.post(
             batchNo: line.batchNo,
             qty: line.qty,
             unit: line.unit,
-            rate: new Prisma.Decimal(line.rate.toFixed(2)),
-            amount: new Prisma.Decimal(line.amount.toFixed(2)),
+            rate: Number(line.rate.toFixed(2)),
+            amount: Number(line.amount.toFixed(2)),
           },
         });
       }
@@ -253,8 +253,8 @@ nursingRouter.post(
                   billingDept: 'nursing' as const,
                   description: `${order.route} Med/Consumable: ${line.itemName} (${line.qty} ${line.unit})`,
                   qty: 1,
-                  unitPrice: new Prisma.Decimal(line.amount.toFixed(2)),
-                  discount: new Prisma.Decimal('0.00'),
+                  unitPrice: Number(line.amount.toFixed(2)),
+                  discount: Number('0.00'),
                   isCancelled: false,
                 }))
               : [
@@ -263,12 +263,12 @@ nursingRouter.post(
                     billingDept: 'nursing' as const,
                     description: `${order.route} Administration Fee (${order.medDetails as any})`,
                     qty: 1,
-                    unitPrice: new Prisma.Decimal(
+                    unitPrice: Number(
                       body.consumablesUsed.reduce((s, l) => s + l.amount, 0) > 0
                         ? body.consumablesUsed.reduce((s, l) => s + l.amount, 0)
                         : 150,
                     ).toFixed(2),
-                    discount: new Prisma.Decimal('0.00'),
+                    discount: Number('0.00'),
                     isCancelled: false,
                   },
                 ];
@@ -285,7 +285,7 @@ nursingRouter.post(
                 billingDept: it.billingDept,
                 description: it.description,
                 qty: it.qty,
-                unitPrice: it.unitPrice,
+                unitPrice: Number(it.unitPrice),
                 discount: it.discount,
                 isCancelled: it.isCancelled,
                 sortOrder: start + i,
@@ -517,8 +517,8 @@ nursingRouter.post(
           preCondition: body.preCondition,
           postCondition: body.postCondition,
           remarks: body.remarks,
-          procedureFee: new Prisma.Decimal(body.procedureFee.toFixed(2)),
-          consumablesTotal: new Prisma.Decimal(
+          procedureFee: Number(body.procedureFee.toFixed(2)),
+          consumablesTotal: Number(
             body.consumables.reduce((s, l) => s + l.amount, 0).toFixed(2),
           ),
           nextReviewDate: body.nextReviewDate ? dateFromIso(body.nextReviewDate) : null,
@@ -538,8 +538,8 @@ nursingRouter.post(
             batchNo: line.batchNo,
             qty: line.qty,
             unit: line.unit,
-            rate: new Prisma.Decimal(line.rate.toFixed(2)),
-            amount: new Prisma.Decimal(line.amount.toFixed(2)),
+            rate: Number(line.rate.toFixed(2)),
+            amount: Number(line.amount.toFixed(2)),
           },
         });
       }
@@ -647,8 +647,8 @@ nursingRouter.patch(
             billingDept: 'procedure',
             description: proc.serviceName,
             qty: 1,
-            unitPrice: new Prisma.Decimal(proc.procedureFee.toFixed(2)),
-            discount: new Prisma.Decimal('0.00'),
+            unitPrice: Number(proc.procedureFee.toFixed(2)),
+            discount: Number('0.00'),
             isCancelled: false,
           });
         }
@@ -658,8 +658,8 @@ nursingRouter.patch(
             billingDept: 'nursing',
             description: `Consumable: ${line.itemName} (${line.qty} ${line.unit})`,
             qty: 1,
-            unitPrice: new Prisma.Decimal(line.rate.toFixed(2)),
-            discount: new Prisma.Decimal('0.00'),
+            unitPrice: Number(line.rate.toFixed(2)),
+            discount: Number('0.00'),
             isCancelled: false,
           });
         }
@@ -677,7 +677,7 @@ nursingRouter.patch(
                 billingDept: it.billingDept,
                 description: it.description,
                 qty: it.qty,
-                unitPrice: it.unitPrice,
+                unitPrice: Number(it.unitPrice),
                 discount: it.discount,
                 isCancelled: it.isCancelled,
                 sortOrder: start + i,
@@ -785,7 +785,7 @@ nursingRouter.post(
           expectedDurationMin: body.expectedDurationMin,
           initialBp: '120 / 80',
           initialPulse: 78,
-          initialTempC: new Prisma.Decimal('37.00'),
+          initialTempC: Number('37.00'),
           initialSpo2: 98,
           initialRespRate: 18,
           initialPainScore: 2,
@@ -794,7 +794,7 @@ nursingRouter.post(
           finalCondition: 'Stable',
           complications: 'None',
           doctorReviewStatus: 'Not_Required',
-          observationFee: new Prisma.Decimal(body.observationFee.toFixed(2)),
+          observationFee: Number(body.observationFee.toFixed(2)),
           status: 'waiting',
           assignedNurseId: body.assignedNurseId ?? visit.assignedNurseId ?? null,
           recordedBy: auth.staff.fullName,
@@ -923,7 +923,7 @@ nursingRouter.post(
           bp: body.bp,
           pulse: body.pulse,
           spo2: body.spo2,
-          tempC: new Prisma.Decimal(body.tempC.toFixed(2)),
+          tempC: Number(body.tempC.toFixed(2)),
           ...(body.respRate !== undefined ? { respRate: body.respRate } : {}),
           ...(body.painScore !== undefined ? { painScore: body.painScore } : {}),
           remarks: body.remarks ?? '',
@@ -1087,8 +1087,8 @@ nursingRouter.patch(
               billingDept: 'nursing',
               description: `Observation Care (${existing.expectedDurationMin} min)`,
               qty: 1,
-              unitPrice: new Prisma.Decimal(existing.observationFee.toFixed(2)),
-              discount: new Prisma.Decimal('0.00'),
+              unitPrice: Number(existing.observationFee.toFixed(2)),
+              discount: Number('0.00'),
               isCancelled: false,
               sortOrder: (maxSort._max.sortOrder || 0) + 1,
             },
