@@ -152,6 +152,7 @@ export const OpRegistrationPage: React.FC = () => {
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [printPaperSize, setPrintPaperSize] = useState<'A4' | 'A5'>('A4');
   const [reviewPendingWithToken, setReviewPendingWithToken] = useState<boolean | null>(null);
+  const [createdBanner, setCreatedBanner] = useState<{ patientName: string; tokenNumber?: string; withToken: boolean } | null>(null);
   const [formErrors, setFormErrors] = useState<string[]>([]);
 
   const authorizers = useMemo(
@@ -540,11 +541,13 @@ export const OpRegistrationPage: React.FC = () => {
       return;
     }
 
+    const savedName = form.fullName.trim();
     setReviewPendingWithToken(null);
     setHandoverContext({ activeVisitId: result.visitId, selectedPatientId: result.patientId, activeToken: result.tokenNumber });
     setForm(EMPTY_DRAFT(defaultDeptId, defaultDocId));
+    setCreatedBanner({ patientName: savedName, tokenNumber: result.tokenNumber, withToken });
     if (withToken) {
-      navigate('/token-queue');
+      setTimeout(() => navigate('/token-queue'), 1200);
     }
   };
 
@@ -557,6 +560,35 @@ export const OpRegistrationPage: React.FC = () => {
       subtitle="Register new OP patient, route to department/doctor and collect consultation payment"
     >
       <div className="space-y-4">
+        {createdBanner && (
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-100">
+                ✓ {createdBanner.withToken ? 'OP Created & Queued' : 'OP Visit Created'}
+              </div>
+              <div className="text-sm font-bold">
+                {createdBanner.patientName}
+                {createdBanner.tokenNumber ? ` — Token ${createdBanner.tokenNumber} assigned to Queue` : ' — Registered cleanly'}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('/token-queue')}
+                className="px-4 py-2 rounded-xl bg-white text-emerald-800 font-extrabold text-xs hover:bg-emerald-50 cursor-pointer"
+              >
+                View Token &amp; Queue →
+              </button>
+              <button
+                type="button"
+                onClick={() => setCreatedBanner(null)}
+                className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
         {/* Breadcrumb + Drafts Pill */}
         <div className="bg-white rounded-xl px-4 py-2 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="text-slate-500">
@@ -1126,12 +1158,6 @@ export const OpRegistrationPage: React.FC = () => {
                               <option key={m.id} value={m.displayName}>{m.displayName}</option>
                             ))}
                           </select>
-                          <input
-                            value={medStrength}
-                            onChange={(e) => setMedStrength(e.target.value)}
-                            placeholder="500 mg"
-                            className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300"
-                          />
                           <select
                             value={medFreq}
                             onChange={(e) => setMedFreq(e.target.value)}
@@ -1259,82 +1285,86 @@ export const OpRegistrationPage: React.FC = () => {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Department *</label>
-                    <select
-                      value={form.departmentId}
-                      onChange={(e) => {
-                        const deptId = e.target.value;
-                        const firstDoc = doctors.find((d) => d.departmentId === deptId) || doctors[0];
-                        setForm((p) => ({ ...p, departmentId: deptId, doctorId: firstDoc?.id || p.doctorId }));
-                      }}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
-                    >
-                      {db.departments.map((d) => (
-                        <option key={d.id} value={d.id}>{d.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Doctor *</label>
-                    <select
-                      value={form.doctorId}
-                      onChange={(e) => setForm((p) => ({ ...p, doctorId: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
-                    >
-                      {(deptDoctors.length > 0 ? deptDoctors : doctors).map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.fullName} ({d.qualification})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
+                {form.visitType !== 'Outpatient' && (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">Department *</label>
+                        <select
+                          value={form.departmentId}
+                          onChange={(e) => {
+                            const deptId = e.target.value;
+                            const firstDoc = doctors.find((d) => d.departmentId === deptId) || doctors[0];
+                            setForm((p) => ({ ...p, departmentId: deptId, doctorId: firstDoc?.id || p.doctorId }));
+                          }}
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
+                        >
+                          {db.departments.map((d) => (
+                            <option key={d.id} value={d.id}>{d.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">Doctor *</label>
+                        <select
+                          value={form.doctorId}
+                          onChange={(e) => setForm((p) => ({ ...p, doctorId: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
+                        >
+                          {(deptDoctors.length > 0 ? deptDoctors : doctors).map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {d.fullName} ({d.qualification})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Assign Nurse *</label>
-                    <select
-                      value={form.assignedNurseId}
-                      onChange={(e) => setForm((p) => ({ ...p, assignedNurseId: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
-                    >
-                      {nurses.map((n) => (
-                        <option key={n.id} value={n.id}>{n.fullName}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Source *</label>
-                    <select
-                      value={form.source}
-                      onChange={(e) => setForm((p) => ({ ...p, source: e.target.value as VisitSource }))}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
-                    >
-                      {['Walk-in', 'Appointment', 'Phone Booking', 'WhatsApp Booking', 'Emergency', 'Doctor Referral', 'Health Camp'].map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="sm:col-span-2 2xl:col-span-1">
-                    <label className="block font-semibold text-slate-700 mb-1">Front-Desk Triage Flag</label>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setForm((p) => ({ ...p, triage: p.triage === 'emergency' ? 'routine' : 'emergency' }))
-                      }
-                      className={`w-full py-2 px-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                        form.triage === 'emergency'
-                          ? 'bg-rose-600 text-white border-rose-600'
-                          : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-rose-50'
-                      }`}
-                    >
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      {form.triage === 'emergency' ? 'EMERGENCY ON' : 'Normal (Flag?)'}
-                    </button>
-                  </div>
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">Assign Nurse *</label>
+                        <select
+                          value={form.assignedNurseId}
+                          onChange={(e) => setForm((p) => ({ ...p, assignedNurseId: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
+                        >
+                          {nurses.map((n) => (
+                            <option key={n.id} value={n.id}>{n.fullName}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">Source *</label>
+                        <select
+                          value={form.source}
+                          onChange={(e) => setForm((p) => ({ ...p, source: e.target.value as VisitSource }))}
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
+                        >
+                          {['Walk-in', 'Appointment', 'Phone Booking', 'WhatsApp Booking', 'Emergency', 'Doctor Referral', 'Health Camp'].map((s) => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="sm:col-span-2 2xl:col-span-1">
+                        <label className="block font-semibold text-slate-700 mb-1">Front-Desk Triage Flag</label>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setForm((p) => ({ ...p, triage: p.triage === 'emergency' ? 'routine' : 'emergency' }))
+                          }
+                          className={`w-full py-2 px-3 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                            form.triage === 'emergency'
+                              ? 'bg-rose-600 text-white border-rose-600'
+                              : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-rose-50'
+                          }`}
+                        >
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                          {form.triage === 'emergency' ? 'EMERGENCY ON' : 'Normal (Flag?)'}
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Reason for Visit *</label>
@@ -1725,6 +1755,13 @@ export const OpRegistrationPage: React.FC = () => {
               <div className="col-span-2"><strong>Chief Complaint:</strong> {form.reasonForVisit || '—'}</div>
               <div><strong>Net Payable:</strong> ₹ {netPayable.toFixed(2)}</div>
               <div><strong>Paid / Balance:</strong> ₹ {totalReceived.toFixed(2)} / ₹ {balanceDue.toFixed(2)}</div>
+            </div>
+
+            {/* Medium-Large Blank Space for Doctor / Nurse Handwritten Pen Notes */}
+            <div className={`border border-slate-300 rounded-xl p-3 ${printPaperSize === 'A5' ? 'min-h-[130px]' : 'min-h-[200px]'} flex flex-col justify-between`}>
+              <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                Clinical / Vitals / Doctor &amp; Nurse Notes (For Handwritten Pen Entries)
+              </div>
             </div>
 
             <div className="pt-4 grid grid-cols-2 gap-6 text-[11px] text-slate-500">
