@@ -450,4 +450,40 @@ export const api = {
       method: 'PATCH',
       body: updates,
     }),
+
+  // Settings -> Users & Staff + Doctors CRUD
+  createStaffProfile: (payload: Record<string, unknown>) =>
+    apiRequest<{ staff: StaffUser }>('/api/settings/staff', {
+      method: 'POST',
+      body: payload,
+    }),
+  updateStaffProfile: (staffId: string, payload: Record<string, unknown>) =>
+    apiRequest<{ staff: StaffUser }>(`/api/settings/staff/${encodeURIComponent(staffId)}`, {
+      method: 'PATCH',
+      body: payload,
+    }),
+  deleteStaffProfile: (staffId: string) =>
+    apiRequest<{ ok: boolean }>(`/api/settings/staff/${encodeURIComponent(staffId)}`, {
+      method: 'DELETE',
+    }),
+
+  // Settings -> Allergies & Comorbidities Masters
+  addAllergyMaster: (name: string) =>
+    apiRequest<{ allergy: { id: string; name: string } }>('/api/settings/masters/allergies', {
+      method: 'POST',
+      body: { name },
+    }),
+  deleteAllergyMaster: (name: string) =>
+    apiRequest<{ ok: boolean }>(`/api/settings/masters/allergies/${encodeURIComponent(name)}`, {
+      method: 'DELETE',
+    }),
+  addComorbidityMaster: (name: string) =>
+    apiRequest<{ comorbidity: { id: string; name: string } }>('/api/settings/masters/comorbidities', {
+      method: 'POST',
+      body: { name },
+    }),
+  deleteComorbidityMaster: (name: string) =>
+    apiRequest<{ ok: boolean }>(`/api/settings/masters/comorbidities/${encodeURIComponent(name)}`, {
+      method: 'DELETE',
+    }),
 };

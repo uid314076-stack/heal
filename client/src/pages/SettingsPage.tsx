@@ -8,25 +8,30 @@ import {
   CreditCard,
   Database,
   Download,
+  Edit3,
   FileText,
   Globe,
   Plug,
+  Plus,
   RotateCcw,
   Search,
   Settings as SettingsIcon,
   ShieldCheck,
   Sliders,
   Stethoscope,
+  Trash2,
   Upload,
   UserCheck,
   Users,
   Workflow,
+  X,
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { useClinic } from '../context/clinicContextCore';
+import { api, errorMessage } from '../lib/api';
 import { ROLE_HIERARCHY } from '../lib/rbac';
 import { getAllCookiesMap } from '../lib/cookies';
-import type { ClinicDatabase } from '../types/clinic';
+import type { ClinicDatabase, StaffRole, StaffUser } from '../types/clinic';
 
 interface SettingItemDef {
   id: string;
@@ -306,6 +311,7 @@ const DEFAULT_SETTINGS: SystemSettingsState = {
 export const SettingsPage: React.FC = () => {
   const {
     db,
+    currentUser,
     activeBranchId,
     nursingPrefs,
     queuePrefs,
@@ -315,8 +321,33 @@ export const SettingsPage: React.FC = () => {
     importPatientsBulk,
     restorePatient,
     resetDemoDatabase,
+    demoLogin,
+    refreshData,
     notify,
   } = useClinic();
+
+  // Users & Staff + Doctors CRUD modal states
+  const [staffModalMode, setStaffModalMode] = useState<'create_staff' | 'create_doctor' | 'edit' | null>(null);
+  const [editingStaff, setEditingStaff] = useState<StaffUser | null>(null);
+  const [staffName, setStaffName] = useState('');
+  const [staffEmpCode, setStaffEmpCode] = useState('');
+  const [staffRole, setStaffRole] = useState<StaffRole>('receptionist');
+  const [staffDeptId, setStaffDeptId] = useState('');
+  const [staffPhone, setStaffPhone] = useState('9847000000');
+  const [staffQual, setStaffQual] = useState('');
+  const [staffFeeNew, setStaffFeeNew] = useState('600');
+  const [staffFeeRev, setStaffFeeRev] = useState('350');
+  const [staffActive, setStaffActive] = useState(true);
+  const [staffPinInit, setStaffPinInit] = useState('');
+  const [staffSaving, setStaffSaving] = useState(false);
+
+  const [pinModalTarget, setPinModalTarget] = useState<StaffUser | null>(null);
+  const [pinValue, setPinValue] = useState('');
+  const [pinConfirm, setPinConfirm] = useState('');
+
+  // Allergies & Comorbidities Master inputs
+  const [newMasterAllergy, setNewMasterAllergy] = useState('');
+  const [newMasterCondition, setNewMasterCondition] = useState('');
 
   const [search, setSearch] = useState('');
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
@@ -534,7 +565,214 @@ export const SettingsPage: React.FC = () => {
           </div>
         );
 
-      case 'users_staff':
+      case 'users_staff': {
+        const activeBranchName = db.branches.find((b) => b.id === activeBranchId)?.name || 'Main';
+        const doctorsList = db.staff.filter((s) => s.role === 'doctor');
+        const activeStaffCount = db.staff.length;
+        const todayIso = new Date().toISOString().slice(0, 10);
+
+        const openCreateStaff = () => {
+          setEditingStaff(null);
+          setStaffName('');
+          setStaffEmpCode(`EMP-STF-${String(db.staff.length + 1).padStart(3, '0')}`);
+          setStaffRole('receptionist');
+          setStaffDeptId('');
+          setStaffPhone('9847000000');
+          setStaffQual('');
+          setStaffActive(true);
+          setStaffPinInit('');
+          setStaffModalMode('create_staff');
+        };
+
+        const openCreateDoctor = () => {
+          setEditingStaff(null);
+          setStaffName('');
+          setStaffEmpCode(`EMP-DOC-${String(doctorsList.length + 1).padStart(3, '0')}`);
+          setStaffRole('doctor');
+          setStaffDeptId(db.departments[0]?.id || '');
+          setStaffPhone('9847000200');
+          setStaffQual('MBBS, MD');
+          setStaffFeeNew('600');
+          setStaffFeeRev('350');
+          setStaffActive(true);
+          setStaffPinInit('');
+          setStaffModalMode('create_doctor');
+        };
+
+        const openEditStaff = (st: StaffUser) => {
+          setEditingStaff(st);
+          setStaffName(st.fullName);
+          setStaffEmpCode(st.employeeCode);
+          setStaffRole(st.role);
+          setStaffDeptId(st.departmentId || '');
+          setStaffPhone(st.phone);
+          setStaffQual(st.qualification || '');
+          setStaffFeeNew(String(st.consultFeeNew ?? 600));
+          setStaffFeeRev(String(st.consultFeeRevisit ?? 350));
+          setStaffActive(true);
+          setStaffPinInit('');
+          setStaffModalMode('edit');
+        };
+
+        return (
+          <div className="space-y-5">
+            {/* Card 1: Staff & Users */}
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Users className="w-4 h-4 text-blue-600" />
+                  <span className="font-extrabold text-sm text-slate-900">Staff &amp; Users</span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                    {activeStaffCount} active
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={openCreateStaff}
+                  className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Create Profile
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50/70 border-b text-[11px] text-slate-500">
+                    <tr>
+                      <th className="p-2.5">Name</th>
+                      <th className="p-2.5">Role / Designation</th>
+                      <th className="p-2.5">Department</th>
+                      <th className="p-2.5">Branch</th>
+                      <th className="p-2.5">PIN</th>
+                      <th className="p-2.5 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {db.staff.map((st) => {
+                      const dept = db.departments.find((d) => d.id === st.departmentId);
+                      const isSignedIn = currentUser?.id === st.id;
+                      return (
+                        <tr key={st.id} className="hover:bg-slate-50/60">
+                          <td className="p-2.5">
+                            <div className="font-bold text-slate-900">{st.fullName}</div>
+                            <div className="text-[11px] font-mono text-slate-500">{st.employeeCode}</div>
+                          </td>
+                          <td className="p-2.5 capitalize">{ROLE_HIERARCHY[st.role]?.label || st.role}</td>
+                          <td className="p-2.5 text-slate-600">{dept?.name || '—'}</td>
+                          <td className="p-2.5 text-slate-600">{activeBranchName}</td>
+                          <td className="p-2.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPinModalTarget(st);
+                                setPinValue('');
+                                setPinConfirm('');
+                              }}
+                              className="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-[11px] cursor-pointer"
+                            >
+                              Set PIN
+                            </button>
+                          </td>
+                          <td className="p-2.5 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openEditStaff(st)}
+                                className="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Edit3 className="w-3 h-3" /> Edit profile
+                              </button>
+                              {isSignedIn ? (
+                                <span className="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[11px]">
+                                  Signed in
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => void demoLogin(st.employeeCode, true)}
+                                  className="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-blue-50 text-blue-700 font-semibold text-[11px] cursor-pointer"
+                                >
+                                  Switch to
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Card 2: Doctors */}
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Stethoscope className="w-4 h-4 text-blue-600" />
+                  <span className="font-extrabold text-sm text-slate-900">Doctors</span>
+                  <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-bold">
+                    {doctorsList.length}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={openCreateDoctor}
+                  className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Create Doctor Profile
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50/70 border-b text-[11px] text-slate-500">
+                    <tr>
+                      <th className="p-2.5">Doctor</th>
+                      <th className="p-2.5">Department</th>
+                      <th className="p-2.5">Booked Today</th>
+                      <th className="p-2.5">Consult Fees</th>
+                      <th className="p-2.5 text-right">Profile</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {doctorsList.map((doc) => {
+                      const dept = db.departments.find((d) => d.id === doc.departmentId);
+                      const bookedToday = db.appointments.filter(
+                        (a) => a.doctorId === doc.id && a.slotDate === todayIso && a.status !== 'cancelled'
+                      ).length;
+                      return (
+                        <tr key={doc.id} className="hover:bg-slate-50/60">
+                          <td className="p-2.5 font-bold text-slate-900">
+                            {doc.fullName}
+                            {doc.qualification ? `, ${doc.qualification}` : ''}
+                          </td>
+                          <td className="p-2.5 text-slate-600">{dept?.name || 'Aesthetic'}</td>
+                          <td className="p-2.5 font-mono font-semibold">{bookedToday}/32</td>
+                          <td className="p-2.5 text-slate-600">
+                            New ₹{doc.consultFeeNew ?? 600} • Rev ₹{doc.consultFeeRevisit ?? 350}
+                          </td>
+                          <td className="p-2.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => openEditStaff(doc)}
+                              className="px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Edit3 className="w-3 h-3" /> Edit
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-500">
+                New doctors get 32 calendar slots and appear automatically in OP Registration, Doctor Calendar, Clinical EMR, and Follow-ups.
+              </div>
+            </div>
+          </div>
+        );
+      }
+
       case 'consult_charges':
         return (
           <div className="overflow-x-auto">
@@ -556,6 +794,117 @@ export const SettingsPage: React.FC = () => {
                 ))}
               </tbody>
             </table>
+          </div>
+        );
+
+      case 'medical_history':
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Allergies Master Card */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+              <div className="font-bold text-sm text-slate-900">Known Allergies Dropdown Master ({db.allergiesMaster.length})</div>
+              <div className="flex gap-2">
+                <input
+                  value={newMasterAllergy}
+                  onChange={(e) => setNewMasterAllergy(e.target.value)}
+                  placeholder="Add new allergy (e.g. Benzoyl Peroxide)..."
+                  className="flex-1 px-3 py-2 border rounded-lg"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const val = newMasterAllergy.trim();
+                    if (!val) return;
+                    try {
+                      await api.addAllergyMaster(val);
+                      await refreshData();
+                      setNewMasterAllergy('');
+                      notify(`Added "${val}" to Allergies dropdown.`);
+                    } catch (err) {
+                      notify(errorMessage(err));
+                    }
+                  }}
+                  className="px-3.5 py-2 rounded-lg bg-blue-600 text-white font-bold cursor-pointer"
+                >
+                  + Add
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto pt-1">
+                {db.allergiesMaster.map((a) => (
+                  <span key={a} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold">
+                    {a}
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await api.deleteAllergyMaster(a);
+                          await refreshData();
+                          notify(`Removed "${a}" from Allergies dropdown.`);
+                        } catch (err) {
+                          notify(errorMessage(err));
+                        }
+                      }}
+                      className="text-rose-500 hover:text-rose-700 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Comorbidities Master Card */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+              <div className="font-bold text-sm text-slate-900">Chronic Conditions Dropdown Master ({db.comorbiditiesMaster.length})</div>
+              <div className="flex gap-2">
+                <input
+                  value={newMasterCondition}
+                  onChange={(e) => setNewMasterCondition(e.target.value)}
+                  placeholder="Add new condition (e.g. Vitiligo, Eczema)..."
+                  className="flex-1 px-3 py-2 border rounded-lg"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const val = newMasterCondition.trim();
+                    if (!val) return;
+                    try {
+                      await api.addComorbidityMaster(val);
+                      await refreshData();
+                      setNewMasterCondition('');
+                      notify(`Added "${val}" to Conditions dropdown.`);
+                    } catch (err) {
+                      notify(errorMessage(err));
+                    }
+                  }}
+                  className="px-3.5 py-2 rounded-lg bg-blue-600 text-white font-bold cursor-pointer"
+                >
+                  + Add
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto pt-1">
+                {db.comorbiditiesMaster.map((c) => (
+                  <span key={c} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-900 font-semibold">
+                    {c}
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await api.deleteComorbidityMaster(c);
+                          await refreshData();
+                          notify(`Removed "${c}" from Conditions dropdown.`);
+                        } catch (err) {
+                          notify(errorMessage(err));
+                        }
+                      }}
+                      className="text-rose-500 hover:text-rose-700 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         );
 
@@ -1090,6 +1439,209 @@ export const SettingsPage: React.FC = () => {
           </>
         )}
       </div>
+
+      {/* Create / Edit Staff or Doctor Modal */}
+      {staffModalMode && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl text-xs">
+            <div className="flex items-center justify-between border-b pb-2">
+              <h3 className="text-sm font-extrabold text-slate-900">
+                {staffModalMode === 'create_doctor'
+                  ? 'Create Doctor Profile'
+                  : staffModalMode === 'create_staff'
+                  ? 'Create Staff Profile'
+                  : `Edit Profile — ${editingStaff?.fullName}`}
+              </h3>
+              <button type="button" onClick={() => setStaffModalMode(null)} className="p-1 rounded hover:bg-slate-100 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block font-semibold mb-1">Full Name *</label>
+                <input value={staffName} onChange={(e) => setStaffName(e.target.value)} placeholder="e.g. Dr. Ananya Nair" className="w-full px-2.5 py-2 border rounded-lg" />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Employee Code *</label>
+                <input value={staffEmpCode} onChange={(e) => setStaffEmpCode(e.target.value)} className="w-full px-2.5 py-2 border rounded-lg font-mono" />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Role *</label>
+                <select value={staffRole} onChange={(e) => setStaffRole(e.target.value as StaffRole)} className="w-full px-2.5 py-2 border rounded-lg bg-white">
+                  {Object.values(ROLE_HIERARCHY).map((r) => (
+                    <option key={r.role} value={r.role}>{r.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Department</label>
+                <select value={staffDeptId} onChange={(e) => setStaffDeptId(e.target.value)} className="w-full px-2.5 py-2 border rounded-lg bg-white">
+                  <option value="">— None —</option>
+                  {db.departments.map((d) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Phone</label>
+                <input value={staffPhone} onChange={(e) => setStaffPhone(e.target.value)} className="w-full px-2.5 py-2 border rounded-lg" />
+              </div>
+              {staffModalMode !== 'edit' && (
+                <div>
+                  <label className="block font-semibold mb-1">Initial PIN (optional, 4-6 digits)</label>
+                  <input value={staffPinInit} onChange={(e) => setStaffPinInit(e.target.value)} maxLength={6} placeholder="Leave blank if not set" className="w-full px-2.5 py-2 border rounded-lg font-mono" />
+                </div>
+              )}
+              {staffRole === 'doctor' && (
+                <>
+                  <div>
+                    <label className="block font-semibold mb-1">Qualification (e.g. MBBS, MD)</label>
+                    <input value={staffQual} onChange={(e) => setStaffQual(e.target.value)} className="w-full px-2.5 py-2 border rounded-lg" />
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">New / Revisit Fee (₹)</label>
+                    <div className="flex gap-1.5">
+                      <input type="number" value={staffFeeNew} onChange={(e) => setStaffFeeNew(e.target.value)} className="w-1/2 px-2 py-2 border rounded-lg" />
+                      <input type="number" value={staffFeeRev} onChange={(e) => setStaffFeeRev(e.target.value)} className="w-1/2 px-2 py-2 border rounded-lg" />
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {staffModalMode === 'edit' && (
+              <label className="flex items-center gap-2 font-semibold cursor-pointer">
+                <input type="checkbox" checked={staffActive} onChange={(e) => setStaffActive(e.target.checked)} />
+                Active Staff Account
+              </label>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
+              {staffModalMode === 'edit' && editingStaff ? (
+                <button
+                  type="button"
+                  disabled={staffSaving || editingStaff.id === currentUser?.id}
+                  onClick={async () => {
+                    setStaffSaving(true);
+                    try {
+                      await api.deleteStaffProfile(editingStaff.id);
+                      await refreshData();
+                      notify(`Removed profile ${editingStaff.fullName}.`);
+                      setStaffModalMode(null);
+                    } catch (err) {
+                      notify(errorMessage(err));
+                    } finally {
+                      setStaffSaving(false);
+                    }
+                  }}
+                  className="px-3 py-2 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 disabled:opacity-40 font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Delete Profile
+                </button>
+              ) : (
+                <span />
+              )}
+
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setStaffModalMode(null)} className="px-4 py-2 rounded-lg border font-bold cursor-pointer">
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={staffSaving}
+                  onClick={async () => {
+                    if (!staffName.trim() || !staffEmpCode.trim()) {
+                      notify('Full Name and Employee Code are required.');
+                      return;
+                    }
+                    setStaffSaving(true);
+                    try {
+                      const payload: Record<string, unknown> = {
+                        fullName: staffName.trim(),
+                        employeeCode: staffEmpCode.trim(),
+                        role: staffRole,
+                        phone: staffPhone.trim() || '9847000000',
+                        departmentId: staffDeptId || null,
+                        qualification: staffRole === 'doctor' ? staffQual.trim() || null : null,
+                        consultFeeNew: staffRole === 'doctor' ? Number(staffFeeNew) || 600 : null,
+                        consultFeeRevisit: staffRole === 'doctor' ? Number(staffFeeRev) || 350 : null,
+                        active: staffActive,
+                        ...(staffPinInit.trim().length >= 4 ? { pin: staffPinInit.trim() } : {}),
+                      };
+                      if (staffModalMode === 'edit' && editingStaff) {
+                        await api.updateStaffProfile(editingStaff.id, payload);
+                        notify(`Updated profile for ${staffName.trim()}.`);
+                      } else {
+                        await api.createStaffProfile(payload);
+                        notify(`Created profile for ${staffName.trim()}.`);
+                      }
+                      await refreshData();
+                      setStaffModalMode(null);
+                    } catch (err) {
+                      notify(errorMessage(err));
+                    } finally {
+                      setStaffSaving(false);
+                    }
+                  }}
+                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                >
+                  {staffSaving ? 'Saving...' : staffModalMode === 'edit' ? 'Save Changes' : 'Create Profile'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Set PIN Modal */}
+      {pinModalTarget && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl text-xs">
+            <div className="flex items-center justify-between border-b pb-2">
+              <h3 className="text-sm font-extrabold text-slate-900">Set Station PIN</h3>
+              <button type="button" onClick={() => setPinModalTarget(null)} className="p-1 rounded hover:bg-slate-100 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-2.5 rounded-lg bg-slate-50 border text-slate-700">
+              <strong>{pinModalTarget.fullName}</strong> ({pinModalTarget.employeeCode})
+            </div>
+            <div>
+              <label className="block font-semibold mb-1">New PIN (4–6 digits)</label>
+              <input type="password" inputMode="numeric" maxLength={6} value={pinValue} onChange={(e) => setPinValue(e.target.value)} className="w-full px-3 py-2 border rounded-lg font-mono" />
+            </div>
+            <div>
+              <label className="block font-semibold mb-1">Confirm PIN</label>
+              <input type="password" inputMode="numeric" maxLength={6} value={pinConfirm} onChange={(e) => setPinConfirm(e.target.value)} className="w-full px-3 py-2 border rounded-lg font-mono" />
+            </div>
+            <div className="flex justify-end gap-2 pt-2 border-t">
+              <button type="button" onClick={() => setPinModalTarget(null)} className="px-4 py-2 rounded-lg border font-bold cursor-pointer">
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (pinValue.length < 4 || pinValue !== pinConfirm) {
+                    notify('PIN must be 4–6 digits and match confirmation.');
+                    return;
+                  }
+                  try {
+                    await api.updateStaffProfile(pinModalTarget.id, { pin: pinValue });
+                    notify(`PIN updated for ${pinModalTarget.fullName}.`);
+                    setPinModalTarget(null);
+                  } catch (err) {
+                    notify(errorMessage(err));
+                  }
+                }}
+                className="px-4 py-2 rounded-lg bg-emerald-700 text-white font-bold cursor-pointer"
+              >
+                Save PIN
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </AppShell>
   );
 };

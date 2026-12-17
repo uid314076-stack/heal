@@ -1,4 +1,5 @@
 import { Router, type Request, type Response } from 'express';
+import bcrypt from 'bcryptjs';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { writeAuditLog, requestAuditContext } from '../lib/audit.js';
@@ -249,5 +250,321 @@ settingsRouter.patch(
     );
 
     res.status(200).json({ systemSetting: updated });
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Staff & Doctors CRUD (Users & Staff)
+// ---------------------------------------------------------------------------
+
+const staffRoleEnum = z.enum([
+  'super_admin',
+  'branch_manager',
+  'receptionist',
+  'nurse',
+  'doctor',
+  'lab_tech',
+  'pharmacist',
+  'cashier',
+  'coordinator',
+]);
+
+const createStaffSchema = z.object({
+  fullName: z.string().trim().min(2).max(120),
+  employeeCode: z.string().trim().min(2).max(40),
+  role: staffRoleEnum,
+  phone: z.string().trim().min(5).max(20).optional().default('9847000000'),
+  departmentId: z.string().trim().optional().nullable(),
+  qualification: z.string().trim().max(120).optional().nullable(),
+  consultFeeNew: z.number().min(0).max(50000).optional().nullable(),
+  consultFeeRevisit: z.number().min(0).max(50000).optional().nullable(),
+  consultFeeRenewal: z.number().min(0).max(50000).optional().nullable(),
+  active: z.boolean().optional().default(true),
+  pin: z.string().trim().min(4).max(6).optional(),
+});
+
+const updateStaffSchema = z.object({
+  fullName: z.string().trim().min(2).max(120).optional(),
+  employeeCode: z.string().trim().min(2).max(40).optional(),
+  role: staffRoleEnum.optional(),
+  phone: z.string().trim().min(5).max(20).optional(),
+  departmentId: z.string().trim().optional().nullable(),
+  qualification: z.string().trim().max(120).optional().nullable(),
+  consultFeeNew: z.number().min(0).max(50000).optional().nullable(),
+  consultFeeRevisit: z.number().min(0).max(50000).optional().nullable(),
+  consultFeeRenewal: z.number().min(0).max(50000).optional().nullable(),
+  active: z.boolean().optional(),
+  pin: z.string().trim().min(4).max(6).optional(),
+});
+
+settingsRouter.post(
+  '/staff',
+  authenticate,
+  requireAuth,
+  requireRole(...SETTING_WRITE_ROLES),
+  async (req: Request, res: Response) => {
+    const auth = req.auth!;
+    const branchId = auth.session.activeBranchId;
+    const parsed = createStaffSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Invalid staff profile payload.');
+    }
+    const body = parsed.data;
+
+    const existing = await prisma.staffUser.findUnique({ where: { employeeCode: body.employeeCode } });
+    if (existing) {
+      throw new AppError(409, 'DUPLICATE_EMP_CODE', `Employee code ${body.employeeCode} already exists.`);
+    }
+
+    const defaultPwd = process.env.DEMO_STAFF_PASSWORD || 'Heal@123';
+    const passwordHash = await bcrypt.hash(defaultPwd, 10);
+    const lockPinHash = body.pin ? await bcrypt.hash(body.pin, 10) : null;
+
+    const created = await prisma.staffUser.create({
+      data: {
+        fullName: body.fullName,
+        employeeCode: body.employeeCode,
+        role: body.role,
+        phone: body.phone,
+        defaultBranchId: branchId,
+        departmentId: body.departmentId || null,
+        qualification: body.qualification || null,
+        slotDurationMin: body.role === 'doctor' ? 15 : null,
+        consultFeeNew: body.role === 'doctor' ? (body.consultFeeNew ?? 600) : null,
+        consultFeeRevisit: body.role === 'doctor' ? (body.consultFeeRevisit ?? 350) : null,
+        consultFeeRenewal: body.role === 'doctor' ? (body.consultFeeRenewal ?? 450) : null,
+        passwordHash,
+        lockPinHash,
+        active: body.active,
+      },
+    });
+
+    if (body.role === 'doctor') {
+      await prisma.doctorDutyStatus.upsert({
+        where: { doctorId: created.id },
+        update: {},
+        create: { doctorId: created.id, status: 'Available' },
+      });
+    }
+
+    await writeAuditLog({
+      actorId: auth.staff.id,
+      actorName: auth.staff.fullName,
+      actorRole: auth.staff.role,
+      action: 'CREATE_STAFF_PROFILE',
+      entityType: 'staffUser',
+      entityId: created.id,
+      branchId,
+      summary: `Created ${created.role} profile: ${created.fullName} (${created.employeeCode})`,
+      metadata: { ...requestAuditContext(req) },
+    });
+
+    res.status(201).json({
+      staff: {
+        id: created.id,
+        employeeCode: created.employeeCode,
+        fullName: created.fullName,
+        role: created.role,
+        phone: created.phone,
+        defaultBranchId: created.defaultBranchId,
+        allBranchesAccess: created.allBranchesAccess,
+        isSupervisor: created.isSupervisor,
+        departmentId: created.departmentId,
+        qualification: created.qualification,
+        slotDurationMin: created.slotDurationMin,
+        consultFeeNew: created.consultFeeNew,
+        consultFeeRevisit: created.consultFeeRevisit,
+        consultFeeRenewal: created.consultFeeRenewal,
+        active: created.active,
+        pinConfigured: Boolean(created.lockPinHash),
+      },
+    });
+  },
+);
+
+settingsRouter.patch(
+  '/staff/:id',
+  authenticate,
+  requireAuth,
+  requireRole(...SETTING_WRITE_ROLES),
+  async (req: Request, res: Response) => {
+    const auth = req.auth!;
+    const staffId = String(req.params.id || '');
+    const parsed = updateStaffSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Invalid staff update payload.');
+    }
+    const body = parsed.data;
+
+    const target = await prisma.staffUser.findUnique({ where: { id: staffId } });
+    if (!target) {
+      throw new AppError(404, 'STAFF_NOT_FOUND', 'Staff user not found.');
+    }
+
+    const lockPinHash = body.pin ? await bcrypt.hash(body.pin, 10) : undefined;
+
+    const updated = await prisma.staffUser.update({
+      where: { id: staffId },
+      data: {
+        ...(body.fullName !== undefined ? { fullName: body.fullName } : {}),
+        ...(body.employeeCode !== undefined ? { employeeCode: body.employeeCode } : {}),
+        ...(body.role !== undefined ? { role: body.role } : {}),
+        ...(body.phone !== undefined ? { phone: body.phone } : {}),
+        ...(body.departmentId !== undefined ? { departmentId: body.departmentId } : {}),
+        ...(body.qualification !== undefined ? { qualification: body.qualification } : {}),
+        ...(body.consultFeeNew !== undefined ? { consultFeeNew: body.consultFeeNew } : {}),
+        ...(body.consultFeeRevisit !== undefined ? { consultFeeRevisit: body.consultFeeRevisit } : {}),
+        ...(body.consultFeeRenewal !== undefined ? { consultFeeRenewal: body.consultFeeRenewal } : {}),
+        ...(body.active !== undefined ? { active: body.active } : {}),
+        ...(lockPinHash !== undefined ? { lockPinHash } : {}),
+      },
+    });
+
+    await writeAuditLog({
+      actorId: auth.staff.id,
+      actorName: auth.staff.fullName,
+      actorRole: auth.staff.role,
+      action: body.pin ? 'SET_STAFF_PIN' : 'UPDATE_STAFF_PROFILE',
+      entityType: 'staffUser',
+      entityId: updated.id,
+      branchId: auth.session.activeBranchId,
+      summary: body.pin
+        ? `Updated PIN for ${updated.fullName} (${updated.employeeCode})`
+        : `Updated profile for ${updated.fullName} (${updated.employeeCode})`,
+      metadata: { ...requestAuditContext(req) },
+    });
+
+    res.status(200).json({
+      staff: {
+        id: updated.id,
+        employeeCode: updated.employeeCode,
+        fullName: updated.fullName,
+        role: updated.role,
+        phone: updated.phone,
+        defaultBranchId: updated.defaultBranchId,
+        allBranchesAccess: updated.allBranchesAccess,
+        isSupervisor: updated.isSupervisor,
+        departmentId: updated.departmentId,
+        qualification: updated.qualification,
+        slotDurationMin: updated.slotDurationMin,
+        consultFeeNew: updated.consultFeeNew,
+        consultFeeRevisit: updated.consultFeeRevisit,
+        consultFeeRenewal: updated.consultFeeRenewal,
+        active: updated.active,
+        pinConfigured: Boolean(updated.lockPinHash),
+      },
+    });
+  },
+);
+
+settingsRouter.delete(
+  '/staff/:id',
+  authenticate,
+  requireAuth,
+  requireRole(...SETTING_WRITE_ROLES),
+  async (req: Request, res: Response) => {
+    const auth = req.auth!;
+    const staffId = String(req.params.id || '');
+    if (staffId === auth.staff.id) {
+      throw new AppError(400, 'CANNOT_DELETE_SELF', 'Cannot delete the currently signed-in user.');
+    }
+
+    const target = await prisma.staffUser.findUnique({ where: { id: staffId } });
+    if (!target) {
+      throw new AppError(404, 'STAFF_NOT_FOUND', 'Staff user not found.');
+    }
+
+    if (target.role === 'super_admin') {
+      const adminCount = await prisma.staffUser.count({ where: { role: 'super_admin', active: true } });
+      if (adminCount <= 1) {
+        throw new AppError(400, 'LAST_ADMIN_GUARD', 'Cannot delete the last active Super Admin.');
+      }
+    }
+
+    await prisma.staffUser.delete({ where: { id: staffId } });
+
+    await writeAuditLog({
+      actorId: auth.staff.id,
+      actorName: auth.staff.fullName,
+      actorRole: auth.staff.role,
+      action: 'DELETE_STAFF_PROFILE',
+      entityType: 'staffUser',
+      entityId: staffId,
+      branchId: auth.session.activeBranchId,
+      summary: `Deleted staff profile ${target.fullName} (${target.employeeCode})`,
+      metadata: { ...requestAuditContext(req) },
+    });
+
+    res.status(200).json({ ok: true });
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Clinical Masters: Allergies & Comorbidities
+// ---------------------------------------------------------------------------
+
+const masterNameSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+});
+
+settingsRouter.post(
+  '/masters/allergies',
+  authenticate,
+  requireAuth,
+  requireRole(...SETTING_WRITE_ROLES),
+  async (req: Request, res: Response) => {
+    const parsed = masterNameSchema.safeParse(req.body);
+    if (!parsed.success) throw new AppError(400, 'VALIDATION_ERROR', 'Allergy name is required.');
+    const existing = await prisma.allergyMaster.findUnique({ where: { name: parsed.data.name } });
+    if (existing) {
+      res.status(200).json({ allergy: existing });
+      return;
+    }
+    const created = await prisma.allergyMaster.create({ data: { name: parsed.data.name } });
+    res.status(201).json({ allergy: created });
+  },
+);
+
+settingsRouter.delete(
+  '/masters/allergies/:name',
+  authenticate,
+  requireAuth,
+  requireRole(...SETTING_WRITE_ROLES),
+  async (req: Request, res: Response) => {
+    const name = decodeURIComponent(String(req.params.name || '')).trim();
+    if (!name) throw new AppError(400, 'VALIDATION_ERROR', 'Allergy name is required.');
+    await prisma.allergyMaster.deleteMany({ where: { name } });
+    res.status(200).json({ ok: true });
+  },
+);
+
+settingsRouter.post(
+  '/masters/comorbidities',
+  authenticate,
+  requireAuth,
+  requireRole(...SETTING_WRITE_ROLES),
+  async (req: Request, res: Response) => {
+    const parsed = masterNameSchema.safeParse(req.body);
+    if (!parsed.success) throw new AppError(400, 'VALIDATION_ERROR', 'Condition name is required.');
+    const existing = await prisma.comorbidityMaster.findUnique({ where: { name: parsed.data.name } });
+    if (existing) {
+      res.status(200).json({ comorbidity: existing });
+      return;
+    }
+    const created = await prisma.comorbidityMaster.create({ data: { name: parsed.data.name } });
+    res.status(201).json({ comorbidity: created });
+  },
+);
+
+settingsRouter.delete(
+  '/masters/comorbidities/:name',
+  authenticate,
+  requireAuth,
+  requireRole(...SETTING_WRITE_ROLES),
+  async (req: Request, res: Response) => {
+    const name = decodeURIComponent(String(req.params.name || '')).trim();
+    if (!name) throw new AppError(400, 'VALIDATION_ERROR', 'Condition name is required.');
+    await prisma.comorbidityMaster.deleteMany({ where: { name } });
+    res.status(200).json({ ok: true });
   },
 );

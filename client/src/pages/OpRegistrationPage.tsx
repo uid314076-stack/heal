@@ -150,6 +150,7 @@ export const OpRegistrationPage: React.FC = () => {
   const [medFreq, setMedFreq] = useState('Twice daily (BD)');
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showPrintModal, setShowPrintModal] = useState(false);
+  const [printPaperSize, setPrintPaperSize] = useState<'A4' | 'A5'>('A4');
   const [reviewPendingWithToken, setReviewPendingWithToken] = useState<boolean | null>(null);
   const [formErrors, setFormErrors] = useState<string[]>([]);
 
@@ -954,13 +955,12 @@ export const OpRegistrationPage: React.FC = () => {
                           </span>
                         ))}
                         <select
-                          value={newAllergyInput}
+                          value=""
                           onChange={(e) => {
                             const val = e.target.value;
                             if (val && !form.allergies.includes(val)) {
                               setForm((p) => ({ ...p, allergies: [...p.allergies, val] }));
                             }
-                            setNewAllergyInput('');
                           }}
                           className="px-2.5 py-1 rounded-lg border border-blue-300 bg-blue-50 text-blue-800 font-semibold"
                         >
@@ -969,6 +969,37 @@ export const OpRegistrationPage: React.FC = () => {
                             <option key={a} value={a}>{a}</option>
                           ))}
                         </select>
+                        <div className="inline-flex items-center gap-1">
+                          <input
+                            value={newAllergyInput}
+                            onChange={(e) => setNewAllergyInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                const val = newAllergyInput.trim();
+                                if (val && !form.allergies.includes(val)) {
+                                  setForm((p) => ({ ...p, allergies: [...p.allergies, val] }));
+                                }
+                                setNewAllergyInput('');
+                              }
+                            }}
+                            placeholder="Custom allergy..."
+                            className="w-32 px-2 py-1 rounded-lg border border-slate-300 bg-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const val = newAllergyInput.trim();
+                              if (val && !form.allergies.includes(val)) {
+                                setForm((p) => ({ ...p, allergies: [...p.allergies, val] }));
+                              }
+                              setNewAllergyInput('');
+                            }}
+                            className="px-2 py-1 rounded-lg bg-slate-800 text-white font-bold cursor-pointer"
+                          >
+                            + Add
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -1006,13 +1037,12 @@ export const OpRegistrationPage: React.FC = () => {
                           </span>
                         ))}
                         <select
-                          value={newComorbInput}
+                          value=""
                           onChange={(e) => {
                             const val = e.target.value;
                             if (val && !form.comorbidities.includes(val)) {
                               setForm((p) => ({ ...p, comorbidities: [...p.comorbidities, val] }));
                             }
-                            setNewComorbInput('');
                           }}
                           className="px-2.5 py-1 rounded-lg border border-blue-300 bg-blue-50 text-blue-800 font-semibold"
                         >
@@ -1021,6 +1051,37 @@ export const OpRegistrationPage: React.FC = () => {
                             <option key={c} value={c}>{c}</option>
                           ))}
                         </select>
+                        <div className="inline-flex items-center gap-1">
+                          <input
+                            value={newComorbInput}
+                            onChange={(e) => setNewComorbInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                const val = newComorbInput.trim();
+                                if (val && !form.comorbidities.includes(val)) {
+                                  setForm((p) => ({ ...p, comorbidities: [...p.comorbidities, val] }));
+                                }
+                                setNewComorbInput('');
+                              }
+                            }}
+                            placeholder="Custom condition..."
+                            className="w-36 px-2 py-1 rounded-lg border border-slate-300 bg-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const val = newComorbInput.trim();
+                              if (val && !form.comorbidities.includes(val)) {
+                                setForm((p) => ({ ...p, comorbidities: [...p.comorbidities, val] }));
+                              }
+                              setNewComorbInput('');
+                            }}
+                            className="px-2 py-1 rounded-lg bg-slate-800 text-white font-bold cursor-pointer"
+                          >
+                            + Add
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -1318,36 +1379,6 @@ export const OpRegistrationPage: React.FC = () => {
                   <div className="flex items-center justify-between bg-emerald-50 px-2.5 py-1.5 rounded-lg font-bold text-emerald-800">
                     <span>Consultation Payable</span>
                     <span>₹ {consultPayable.toFixed(2)}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Pharmacy (Direct)</span>
-                    <input
-                      type="number"
-                      min={0}
-                      value={form.pharmacyCharge}
-                      onChange={(e) => setForm((p) => ({ ...p, pharmacyCharge: e.target.value }))}
-                      className="w-24 px-2 py-1 rounded border border-slate-200 text-right"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Laboratory (Direct)</span>
-                    <input
-                      type="number"
-                      min={0}
-                      value={form.labCharge}
-                      onChange={(e) => setForm((p) => ({ ...p, labCharge: e.target.value }))}
-                      className="w-24 px-2 py-1 rounded border border-slate-200 text-right"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">Procedure (Direct)</span>
-                    <input
-                      type="number"
-                      min={0}
-                      value={form.procedureCharge}
-                      onChange={(e) => setForm((p) => ({ ...p, procedureCharge: e.target.value }))}
-                      className="w-24 px-2 py-1 rounded border border-slate-200 text-right"
-                    />
                   </div>
 
                   <div className="mt-2 p-3 rounded-xl bg-emerald-100/80 border border-emerald-200">
@@ -1647,32 +1678,65 @@ export const OpRegistrationPage: React.FC = () => {
         </div>
       )}
 
-      {/* Printable OP Sheet Modal */}
+      {/* Printable OP Sheet Modal (A4 / A5 Offline Printer Ready) */}
       {showPrintModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 space-y-4">
+          <style>{`@media print { @page { size: ${printPaperSize} portrait; margin: 10mm; } }`}</style>
+          <div className={`bg-white rounded-2xl shadow-xl w-full p-6 space-y-4 ${printPaperSize === 'A5' ? 'max-w-md' : 'max-w-2xl'}`}>
             <div className="flex justify-between items-start border-b pb-3">
               <div>
-                <div className="text-lg font-extrabold text-slate-900">HEAL Clinic Core — OP Registration Sheet</div>
-                <div className="text-xs text-slate-500">{db.branches[0]?.name}</div>
+                <div className="text-lg font-extrabold text-slate-900">HEAL Aesthetic Clinic — OP Registration Sheet</div>
+                <div className="text-xs text-slate-500">
+                  {db.branches[0]?.name} • {printPaperSize} Print Format
+                </div>
               </div>
-              <button onClick={() => setShowPrintModal(false)} className="no-print"><X className="w-4 h-4" /></button>
+              <div className="no-print flex items-center gap-2">
+                <div className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-xs font-bold">
+                  {(['A4', 'A5'] as const).map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => setPrintPaperSize(sz)}
+                      className={`px-2.5 py-1 rounded-md cursor-pointer ${
+                        printPaperSize === sz ? 'bg-emerald-700 text-white' : 'text-slate-600'
+                      }`}
+                    >
+                      {sz}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" onClick={() => setShowPrintModal(false)} className="p-1 rounded hover:bg-slate-100 cursor-pointer">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
+
+            <div className="grid grid-cols-2 gap-2.5 text-xs border-b pb-3">
+              <div><strong>OP / PID:</strong> {form.existingPatientId ? db.patients.find((p) => p.id === form.existingPatientId)?.pid : previewOpId}</div>
+              <div><strong>Date:</strong> {new Date().toLocaleDateString('en-IN')}</div>
               <div><strong>Patient:</strong> {form.fullName || '—'}</div>
               <div><strong>Age / Sex:</strong> {form.ageValue || '—'} {form.ageUnit} / {form.sex}</div>
               <div><strong>Mobile:</strong> {form.mobile || '—'}</div>
               <div><strong>Place:</strong> {form.place || '—'}</div>
-              <div><strong>Doctor:</strong> {selectedDoctor?.fullName}</div>
-              <div><strong>Net Payable:</strong> ₹ {netPayable.toFixed(2)}</div>
+              <div><strong>Visit Type:</strong> {form.visitType}</div>
+              <div><strong>Doctor:</strong> {selectedDoctor?.fullName || '—'}</div>
               <div className="col-span-2"><strong>Allergies:</strong> {form.noKnownAllergies ? 'No Known Allergies' : form.allergies.join(', ') || 'Not specified'}</div>
+              <div className="col-span-2"><strong>Conditions:</strong> {form.noKnownComorbidities ? 'None' : form.comorbidities.join(', ') || 'None'}</div>
               <div className="col-span-2"><strong>Chief Complaint:</strong> {form.reasonForVisit || '—'}</div>
+              <div><strong>Net Payable:</strong> ₹ {netPayable.toFixed(2)}</div>
+              <div><strong>Paid / Balance:</strong> ₹ {totalReceived.toFixed(2)} / ₹ {balanceDue.toFixed(2)}</div>
             </div>
+
+            <div className="pt-4 grid grid-cols-2 gap-6 text-[11px] text-slate-500">
+              <div className="border-t border-dashed pt-1">Vitals / Nurse Notes</div>
+              <div className="border-t border-dashed pt-1 text-right">Doctor Signature</div>
+            </div>
+
             <div className="no-print flex justify-end gap-2 pt-2 border-t">
-              <button onClick={() => window.print()} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5">
-                <Printer className="w-3.5 h-3.5" /> Print Now
+              <button type="button" onClick={() => window.print()} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                <Printer className="w-3.5 h-3.5" /> Print ({printPaperSize})
               </button>
-              <button onClick={() => setShowPrintModal(false)} className="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+              <button type="button" onClick={() => setShowPrintModal(false)} className="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
                 Close
               </button>
             </div>
