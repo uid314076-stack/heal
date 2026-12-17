@@ -372,7 +372,6 @@ export const OpRegistrationPage: React.FC = () => {
   const runValidation = (withToken: boolean): boolean => {
     const errs: string[] = [];
     const cleanPhone = form.mobile.replace(/\D/g, '');
-    const isOutpatient = form.visitType === 'Outpatient';
     const ageNum = Number(form.ageValue);
 
     if (form.fullName.trim().length < 2) errs.push('Full Name is required (at least 2 characters).');
@@ -428,9 +427,6 @@ export const OpRegistrationPage: React.FC = () => {
     }
 
     // Visit & Duplicate / Already-in-Queue checks
-    if (!isOutpatient && !form.reasonForVisit.trim()) {
-      errs.push('Reason for Visit / Chief Complaint is required for consultations.');
-    }
     if (!form.existingPatientId) {
       const dup = db.patients.find(
         (p) => p.mobile.replace(/\D/g, '') === cleanPhone && p.fullName.trim().toLowerCase() === form.fullName.trim().toLowerCase()
@@ -474,7 +470,6 @@ export const OpRegistrationPage: React.FC = () => {
   const handleSubmit = async (withToken: boolean) => {
     if (!runValidation(withToken)) return;
     const cleanPhone = form.mobile.replace(/\D/g, '');
-    const isOutpatient = form.visitType === 'Outpatient';
     const ageNum = Number(form.ageValue);
 
     const payments = (Object.keys(form.payMethods) as PaymentMethod[])
@@ -486,6 +481,7 @@ export const OpRegistrationPage: React.FC = () => {
         approvedBy: m === 'credit_due' ? form.discountApprovedBy || undefined : undefined,
       }));
 
+    const isOutpatient = form.visitType === 'Outpatient';
     let result;
     try {
       result = await registerVisit({
@@ -1365,22 +1361,6 @@ export const OpRegistrationPage: React.FC = () => {
                     </div>
                   </>
                 )}
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Reason for Visit *</label>
-                  <input
-                    list="heal-complaints"
-                    value={form.reasonForVisit}
-                    onChange={(e) => setForm((p) => ({ ...p, reasonForVisit: e.target.value }))}
-                    placeholder="Enter chief complaint / reason for visit"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
-                  />
-                  <datalist id="heal-complaints">
-                    {(db.reasonsMaster.visit_complaint || []).map((r) => (
-                      <option key={r} value={r} />
-                    ))}
-                  </datalist>
-                </div>
               </div>
             </div>
 
