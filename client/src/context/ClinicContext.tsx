@@ -204,7 +204,12 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const resetDemoDatabase = () => {
-    notify('Demo data lives on the clinic server. Run "npm run db:reset" from the project folder to restore the sample data.');
+    notify('Resetting MongoDB clinic database to fresh seed data...');
+    void api
+      .resetDatabase()
+      .then(() => refreshData())
+      .then(() => notify('Database reset to fresh clinic seed data.'))
+      .catch((err) => notify(errorMessage(err)));
   };
 
   const updateQueuePrefs = (next: QueueDisplayPrefs) => {

@@ -1,6 +1,10 @@
 import { Router, type Request, type Response } from 'express';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import bcrypt from 'bcryptjs';
 import { Prisma } from '@prisma/client';
+
+const execFileAsync = promisify(execFile);
 import { z } from 'zod';
 import { writeAuditLog, requestAuditContext } from '../lib/audit.js';
 import { prisma } from '../lib/prisma.js';
@@ -565,6 +569,20 @@ settingsRouter.delete(
     const name = decodeURIComponent(String(req.params.name || '')).trim();
     if (!name) throw new AppError(400, 'VALIDATION_ERROR', 'Condition name is required.');
     await prisma.comorbidityMaster.deleteMany({ where: { name } });
+    res.status(200).json({ ok: true });
+  },
+);
+
+settingsRouter.post(
+  '/reset-database',
+  authenticate,
+  requireAuth,
+  requireRole(...SETTING_WRITE_ROLES),
+  async (_req: Request, res: Response) => {
+    await execFileAsync('npx', ['tsx', 'prisma/seed.ts', '--reset'], {
+      cwd: process.cwd(),
+      shell: process.platform === 'win32',
+    });
     res.status(200).json({ ok: true });
   },
 );

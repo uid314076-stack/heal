@@ -486,4 +486,8 @@ export const api = {
     apiRequest<{ ok: boolean }>(`/api/settings/masters/comorbidities/${encodeURIComponent(name)}`, {
       method: 'DELETE',
     }),
+  resetDatabase: () =>
+    apiRequest<{ ok: boolean }>('/api/settings/reset-database', {
+      method: 'POST',
+    }),
 };
