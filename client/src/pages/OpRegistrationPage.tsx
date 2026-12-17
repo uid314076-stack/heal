@@ -533,7 +533,9 @@ export const OpRegistrationPage: React.FC = () => {
         discountApprovedBy: form.discountApprovedBy || undefined,
         generateToken: withToken,
       });
-    } catch {
+    } catch (err) {
+      setReviewPendingWithToken(null);
+      setFormErrors([err instanceof Error ? err.message : 'Registration failed. Please check your entries.']);
       return;
     }
 
@@ -1608,6 +1610,40 @@ export const OpRegistrationPage: React.FC = () => {
                     })}
                 </tbody>
               </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Centered Validation / Missing Fields Modal */}
+      {formErrors.length > 0 && (
+        <div className="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4 border border-rose-200 text-xs">
+            <div className="flex items-start justify-between gap-2 border-b border-rose-100 pb-3">
+              <div className="flex items-center gap-2 text-rose-700">
+                <AlertTriangle className="w-5 h-5 shrink-0" />
+                <div>
+                  <h3 className="text-sm font-extrabold text-rose-900">Cannot Submit Registration</h3>
+                  <p className="text-[11px] text-rose-600">Please fix the following {formErrors.length} item(s):</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setFormErrors([])} className="p-1 rounded hover:bg-rose-50 text-rose-500 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <ul className="list-disc pl-5 space-y-1.5 text-rose-900 max-h-60 overflow-y-auto">
+              {formErrors.map((err, idx) => (
+                <li key={idx} className="font-medium">{err}</li>
+              ))}
+            </ul>
+            <div className="flex justify-end pt-2 border-t border-rose-100">
+              <button
+                type="button"
+                onClick={() => setFormErrors([])}
+                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer"
+              >
+                Review &amp; Fix
+              </button>
             </div>
           </div>
         </div>

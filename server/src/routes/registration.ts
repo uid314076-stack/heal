@@ -444,9 +444,6 @@ registrationRouter.post(
     validatePatientRules(body.patient);
 
     const isOutpatient = body.visitType === 'Outpatient';
-    if (!isOutpatient && body.reasonForVisit.trim().length === 0) {
-      throw validationError({ reasonForVisit: 'Reason for visit is required.' });
-    }
     if (isOutpatient && !body.outpatientPurpose) {
       throw validationError({ outpatientPurpose: 'Outpatient purpose is required.' });
     }
