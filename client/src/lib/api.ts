@@ -486,6 +486,15 @@ export const api = {
     apiRequest<{ ok: boolean }>(`/api/settings/masters/comorbidities/${encodeURIComponent(name)}`, {
       method: 'DELETE',
     }),
+  createDepartment: (payload: { name: string; code: string; revisitWindowDays?: number }) =>
+    apiRequest<{ department: { id: string; name: string; code: string; revisitWindowDays: number } }>('/api/settings/departments', {
+      method: 'POST',
+      body: payload,
+    }),
+  deleteDepartment: (id: string) =>
+    apiRequest<{ ok: boolean }>(`/api/settings/departments/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
   resetDatabase: () =>
     apiRequest<{ ok: boolean }>('/api/settings/reset-database', {
       method: 'POST',

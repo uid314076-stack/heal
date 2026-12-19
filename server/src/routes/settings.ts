@@ -574,6 +574,45 @@ settingsRouter.delete(
 );
 
 settingsRouter.post(
+  '/departments',
+  authenticate,
+  requireAuth,
+  requireRole(...SETTING_WRITE_ROLES),
+  async (req: Request, res: Response) => {
+    const auth = req.auth!;
+    const branchId = auth.session.activeBranchId;
+    const schema = z.object({
+      name: z.string().trim().min(2).max(120),
+      code: z.string().trim().min(2).max(30),
+      revisitWindowDays: z.number().int().min(0).max(365).optional().default(15),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid department payload.');
+    const created = await prisma.department.create({
+      data: {
+        branchId,
+        name: parsed.data.name,
+        code: parsed.data.code.toUpperCase(),
+        revisitWindowDays: parsed.data.revisitWindowDays,
+      },
+    });
+    res.status(201).json({ department: created });
+  },
+);
+
+settingsRouter.delete(
+  '/departments/:id',
+  authenticate,
+  requireAuth,
+  requireRole(...SETTING_WRITE_ROLES),
+  async (req: Request, res: Response) => {
+    const id = String(req.params.id || '');
+    await prisma.department.delete({ where: { id } });
+    res.status(200).json({ ok: true });
+  },
+);
+
+settingsRouter.post(
   '/reset-database',
   authenticate,
   requireAuth,

@@ -137,6 +137,36 @@ const ICD10_MAP: Record<string, string> = {
 const ROUTE_OPTIONS: MedicationRoute[] = ['Oral', 'Topical', 'Inhaler', 'IVF', 'Neb', 'Inj', 'Suppository'];
 const NURSING_ROUTES = new Set<MedicationRoute>(['IVF', 'Neb', 'Inj', 'Suppository']);
 
+const QUICK_COMPLAINTS = [
+  'Fever', 'Cough', 'Headache', 'Body pain', 'Vomiting', 'Diarrhoea',
+  'Sore throat', 'Breathlessness', 'Skin rash', 'Acne', 'Hair fall', 'Pigmentation',
+];
+const QUICK_CONDITIONS = [
+  'Diabetes Mellitus', 'Hypertension', 'Asthma', 'Thyroid disorder', 'Heart disease', 'Other',
+];
+const QUICK_EXAM_FINDINGS = [
+  'Conscious & oriented', 'Afebrile', 'No pallor', 'No icterus', 'No cyanosis',
+  'No oedema', 'No lymphadenopathy', 'Chest clear', 'Abdomen soft', 'CVS: S1 S2 normal',
+];
+const QUICK_INVESTIGATIONS = [
+  'CBC', 'RBS', 'HbA1c', 'Lipid Profile', 'LFT', 'RFT', 'Urine R/E', 'Chest X-ray', 'ECG', 'Thyroid Profile',
+];
+const QUICK_ADVICE_PILLS = [
+  'Plenty of oral fluids', 'Adequate rest', 'Light diet', 'Steam inhalation',
+  'Avoid oily / spicy food', 'Review if symptoms worsen',
+  'Complete the full course of medicines', 'Use sunscreen SPF 30+',
+];
+const QUICK_MED_PILLS: Array<{ label: string; name: string; route: MedicationRoute; dose: string; freq: string; days: number }> = [
+  { label: 'Paracetamol TAB 500', name: 'Paracetamol 500 mg Tab', route: 'Oral', dose: '1 Tab', freq: 'TID', days: 3 },
+  { label: 'Amoxicillin CAP 500', name: 'Amoxicillin 500 mg Cap', route: 'Oral', dose: '1 Cap', freq: 'TID', days: 5 },
+  { label: 'Azithromycin TAB 500', name: 'Azithromycin 500 mg Tab', route: 'Oral', dose: '1 Tab', freq: 'OD', days: 3 },
+  { label: 'Cetirizine TAB 10', name: 'Cetirizine 10 mg Tab', route: 'Oral', dose: '1 Tab', freq: 'HS', days: 5 },
+  { label: 'Montelukast TAB 10', name: 'Montelukast 10 mg Tab', route: 'Oral', dose: '1 Tab', freq: 'HS', days: 10 },
+  { label: 'Metformin TAB 500', name: 'Metformin 500 mg Tab', route: 'Oral', dose: '1 Tab', freq: 'BD', days: 30 },
+  { label: 'Amlodipine TAB 5', name: 'Amlodipine 5 mg Tab', route: 'Oral', dose: '1 Tab', freq: 'OD', days: 30 },
+  { label: 'Salbutamol INH 100 mcg', name: 'Salbutamol 100 mcg Inhaler', route: 'Inhaler', dose: '2 Puffs', freq: 'SOS', days: 15 },
+];
+
 export const DoctorEmrPage: React.FC = () => {
   const {
     db,
@@ -196,6 +226,14 @@ export const DoctorEmrPage: React.FC = () => {
   const [icd10, setIcd10] = useState('L81.1');
   const [diagnosis, setDiagnosis] = useState('Melasma / Facial Hyperpigmentation');
   const [secondaryDxText, setSecondaryDxText] = useState('');
+  const [complaintRows, setComplaintRows] = useState<Array<{ text: string; days: string }>>([]);
+  const [conditionTags, setConditionTags] = useState<string[]>([]);
+  const [investigationNotes, setInvestigationNotes] = useState('');
+  const [selectedInvestigations, setSelectedInvestigations] = useState<string[]>([]);
+  const [otherInvestigation, setOtherInvestigation] = useState('');
+  const [diagnosesList, setDiagnosesList] = useState<Array<{ text: string; certainty: 'Provisional' | 'Confirmed' }>>([]);
+  const [diagCertainty, setDiagCertainty] = useState<'Provisional' | 'Confirmed'>('Provisional');
+  const [followUpNote, setFollowUpNote] = useState('');
 
   // Allergy override
   const [allergyOverrideConfirmed, setAllergyOverrideConfirmed] = useState(false);
@@ -762,7 +800,79 @@ export const DoctorEmrPage: React.FC = () => {
                       )}
                       <div>
                         <label className="block font-semibold mb-1">Chief Complaints Summary</label>
-                        <input value={complaints} onChange={(e) => setComplaints(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+                        <input value={complaints} onChange={(e) => setComplaints(e.target.value)} placeholder="Describe the complaints in the patient's words..." className="w-full px-3 py-2 border rounded-lg" />
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {QUICK_COMPLAINTS.map((qc) => (
+                            <button
+                              key={qc}
+                              type="button"
+                              onClick={() => {
+                                if (!complaintRows.some((r) => r.text === qc)) {
+                                  setComplaintRows((p) => [...p, { text: qc, days: '1' }]);
+                                }
+                                setComplaints((prev) => (prev ? `${prev}, ${qc}` : qc));
+                              }}
+                              className="px-2.5 py-1 rounded-full border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-700 font-semibold cursor-pointer"
+                            >
+                              + {qc}
+                            </button>
+                          ))}
+                        </div>
+                        {complaintRows.length > 0 && (
+                          <div className="mt-2 border border-slate-200 rounded-lg overflow-hidden">
+                            <div className="grid grid-cols-12 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 border-b">
+                              <div className="col-span-8">Complaint</div>
+                              <div className="col-span-3">Days</div>
+                              <div className="col-span-1" />
+                            </div>
+                            {complaintRows.map((row, idx) => (
+                              <div key={idx} className="grid grid-cols-12 items-center px-2.5 py-1 border-b last:border-b-0 gap-2">
+                                <input
+                                  value={row.text}
+                                  onChange={(e) => setComplaintRows((p) => p.map((r, i) => (i === idx ? { ...r, text: e.target.value } : r)))}
+                                  className="col-span-8 px-2 py-1 border border-slate-200 rounded text-xs"
+                                />
+                                <input
+                                  value={row.days}
+                                  onChange={(e) => setComplaintRows((p) => p.map((r, i) => (i === idx ? { ...r, days: e.target.value } : r)))}
+                                  placeholder="Days"
+                                  className="col-span-3 px-2 py-1 border border-slate-200 rounded text-xs"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setComplaintRows((p) => p.filter((_, i) => i !== idx))}
+                                  className="col-span-1 text-rose-500 font-bold cursor-pointer"
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <label className="block font-semibold mb-1">Past Medical History</label>
+                        <textarea rows={2} value={pastHistory} onChange={(e) => setPastHistory(e.target.value)} placeholder="Past illnesses, surgeries, hospitalisations..." className="w-full px-3 py-2 border rounded-lg" />
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {QUICK_CONDITIONS.map((cond) => {
+                            const active = conditionTags.includes(cond);
+                            return (
+                              <button
+                                key={cond}
+                                type="button"
+                                onClick={() => {
+                                  setConditionTags((p) => (active ? p.filter((x) => x !== cond) : [...p, cond]));
+                                  if (!active) setPastHistory((prev) => (prev ? `${prev}, ${cond}` : cond));
+                                }}
+                                className={`px-2.5 py-1 rounded-full border font-semibold cursor-pointer ${
+                                  active ? 'bg-blue-600 border-blue-600 text-white' : 'border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-700'
+                                }`}
+                              >
+                                + {cond}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                       {emrMode === 'detailed' && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -788,8 +898,66 @@ export const DoctorEmrPage: React.FC = () => {
                         </div>
                       )}
                       <div className={emrMode === 'fast' ? 'md:col-span-2' : ''}>
-                        <label className="block font-semibold mb-1">Clinical Examination Notes &amp; Plan</label>
-                        <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Examination findings & clinical plan..." className="w-full px-3 py-2 border rounded-lg" />
+                        <label className="block font-semibold mb-1">Examination Findings &amp; Clinical Plan</label>
+                        <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="General and systemic examination findings..." className="w-full px-3 py-2 border rounded-lg" />
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {QUICK_EXAM_FINDINGS.map((ef) => (
+                            <button
+                              key={ef}
+                              type="button"
+                              onClick={() => setNotes((prev) => (prev ? `${prev}; ${ef}` : ef))}
+                              className="px-2.5 py-1 rounded-full border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-700 font-semibold cursor-pointer"
+                            >
+                              + {ef}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="md:col-span-2 border border-slate-200 rounded-xl p-3 bg-slate-50/60 space-y-2">
+                        <div className="font-bold text-slate-800">4 · Investigation</div>
+                        <input
+                          value={investigationNotes}
+                          onChange={(e) => setInvestigationNotes(e.target.value)}
+                          placeholder="Notes, e.g. fasting sample, bring previous reports"
+                          className="w-full px-3 py-1.5 border rounded-lg bg-white"
+                        />
+                        <div className="flex flex-wrap gap-1.5">
+                          {QUICK_INVESTIGATIONS.map((inv) => {
+                            const on = selectedInvestigations.includes(inv);
+                            return (
+                              <button
+                                key={inv}
+                                type="button"
+                                onClick={() => setSelectedInvestigations((p) => (on ? p.filter((x) => x !== inv) : [...p, inv]))}
+                                className={`px-2.5 py-1 rounded-full border font-semibold cursor-pointer ${
+                                  on ? 'bg-blue-600 border-blue-600 text-white' : 'border-blue-200 bg-white hover:bg-blue-50 text-blue-700'
+                                }`}
+                              >
+                                {on ? '✓ ' : '+ '}{inv}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="flex gap-2">
+                          <input
+                            value={otherInvestigation}
+                            onChange={(e) => setOtherInvestigation(e.target.value)}
+                            placeholder="Other test..."
+                            className="flex-1 px-3 py-1.5 border rounded-lg bg-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const t = otherInvestigation.trim();
+                              if (!t) return;
+                              if (!selectedInvestigations.includes(t)) setSelectedInvestigations((p) => [...p, t]);
+                              setOtherInvestigation('');
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-semibold cursor-pointer"
+                          >
+                            Add
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -818,7 +986,40 @@ export const DoctorEmrPage: React.FC = () => {
                       </div>
                       <div>
                         <label className="block font-semibold mb-1">Secondary / Differential Dx</label>
-                        <input value={secondaryDxText} onChange={(e) => setSecondaryDxText(e.target.value)} placeholder="Optional secondary dx..." className="w-full px-3 py-2 border rounded-lg" />
+                        <div className="flex gap-1.5">
+                          <input value={secondaryDxText} onChange={(e) => setSecondaryDxText(e.target.value)} placeholder="Search or type diagnosis..." className="flex-1 px-3 py-2 border rounded-lg" />
+                          <select
+                            value={diagCertainty}
+                            onChange={(e) => setDiagCertainty(e.target.value as 'Provisional' | 'Confirmed')}
+                            className="px-2 py-2 border rounded-lg bg-white"
+                          >
+                            <option value="Provisional">Provisional</option>
+                            <option value="Confirmed">Confirmed</option>
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const t = secondaryDxText.trim();
+                              if (!t) return;
+                              setDiagnosesList((p) => [...p, { text: t, certainty: diagCertainty }]);
+                              if (!diagnosis.trim()) setDiagnosis(t);
+                              setSecondaryDxText('');
+                            }}
+                            className="px-3 py-2 rounded-lg bg-blue-600 text-white font-bold cursor-pointer"
+                          >
+                            Add
+                          </button>
+                        </div>
+                        {diagnosesList.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mt-2">
+                            {diagnosesList.map((d, i) => (
+                              <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 font-semibold">
+                                {d.text} ({d.certainty})
+                                <button type="button" onClick={() => setDiagnosesList((p) => p.filter((_, idx) => idx !== i))} className="cursor-pointer">×</button>
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}
@@ -840,6 +1041,38 @@ export const DoctorEmrPage: React.FC = () => {
                         Nursing Med Admin ({nursingRxCount})
                       </span>
                     </div>
+                  </div>
+
+                  {/* Quick Medication Pills */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_MED_PILLS.map((qm) => (
+                      <button
+                        key={qm.label}
+                        type="button"
+                        onClick={() => {
+                          setRxList((prev) => [
+                            ...prev,
+                            {
+                              id: 'rx_' + Math.random().toString(36).slice(2, 8),
+                              medicineId: qm.label,
+                              medicineName: qm.name,
+                              strength: qm.dose,
+                              frequency: qm.freq,
+                              qty: qm.days,
+                              isChronicRefillable: false,
+                              route: qm.route,
+                              dosagePattern: qm.freq,
+                              durationDays: qm.days,
+                              instructions: qm.dose,
+                              dispenseChannel: NURSING_ROUTES.has(qm.route) ? 'nursing' : 'pharmacy',
+                            },
+                          ]);
+                        }}
+                        className="px-2.5 py-1 rounded-full border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-700 font-semibold cursor-pointer"
+                      >
+                        + {qm.label}
+                      </button>
+                    ))}
                   </div>
 
                   {/* Route Tabs */}
@@ -1106,9 +1339,29 @@ export const DoctorEmrPage: React.FC = () => {
                         <div className="font-bold text-sm flex items-center gap-2 text-slate-900">
                           <MessageSquarePlus className="w-4 h-4 text-[#8B6442]" /> Treatment &amp; Advice → Nursing Station ({visitNursingAdvice.length} sent)
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-slate-600">Next Review Date:</span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold text-slate-600">Follow-up:</span>
                           <input type="date" min={TODAY_ISO} value={followupDate} onChange={(e) => setFollowupDate(e.target.value)} className="px-2.5 py-1 border rounded-lg" />
+                          {[3, 5, 7, 15, 30].map((d) => (
+                            <button
+                              key={d}
+                              type="button"
+                              onClick={() => {
+                                const dt = new Date();
+                                dt.setDate(dt.getDate() + d);
+                                setFollowupDate(dt.toISOString().slice(0, 10));
+                              }}
+                              className="px-2 py-1 rounded-full border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold cursor-pointer"
+                            >
+                              {d} days
+                            </button>
+                          ))}
+                          <input
+                            value={followUpNote}
+                            onChange={(e) => setFollowUpNote(e.target.value)}
+                            placeholder="Follow-up note (e.g. Review with CBC report)"
+                            className="px-2.5 py-1 border rounded-lg text-xs min-w-[200px]"
+                          />
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -1117,16 +1370,33 @@ export const DoctorEmrPage: React.FC = () => {
                           'Monitor BP & Pulse 15 mins post-infusion',
                           'Apply post-laser Aloe gel + SPF 50+ before discharge',
                           'Keep scalp dry for 12 hrs post-PRP',
+                          ...QUICK_ADVICE_PILLS,
                         ].map((preset) => (
                           <button
                             key={preset}
                             type="button"
-                            onClick={() => setAdviceDraft(preset)}
+                            onClick={() => setAdviceDraft((prev) => (prev ? `${prev}\n• ${preset}` : `• ${preset}`))}
                             className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900 cursor-pointer"
                           >
                             + {preset}
                           </button>
                         ))}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAdviceDraft((prev) =>
+                              prev
+                                .split('\n')
+                                .map((l) => l.trim())
+                                .filter(Boolean)
+                                .map((l) => (l.startsWith('•') ? l : `• ${l}`))
+                                .join('\n'),
+                            )
+                          }
+                          className="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-[11px] font-semibold text-slate-700 cursor-pointer"
+                        >
+                          • Format as bullets
+                        </button>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <input

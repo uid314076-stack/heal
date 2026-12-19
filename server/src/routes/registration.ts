@@ -453,7 +453,10 @@ registrationRouter.post(
       : undefined;
     const sourceKey = keyOf(VISIT_SOURCE_INPUT, body.source)!;
 
-    const outcome = await prisma.$transaction(async (tx) => {
+    let outcome: any;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        outcome = await prisma.$transaction(async (tx) => {
       const [department, doctor, nurses, appointment] = await Promise.all([
         tx.department.findFirst({ where: { id: body.departmentId, branchId } }),
         tx.staffUser.findFirst({
@@ -889,6 +892,13 @@ registrationRouter.post(
 
       return { patient, visit, token, invoice };
     });
+        break;
+      } catch (err: unknown) {
+        const isConflict = typeof err === 'object' && err !== null && 'code' in err && (err as { code?: string }).code === 'P2034';
+        if (!isConflict || attempt === 3) throw err;
+        await new Promise((r) => setTimeout(r, 40 * (attempt + 1)));
+      }
+    }
 
     res.status(201).json({
       patient: serializePatient(outcome.patient),
@@ -963,45 +973,28 @@ registrationRouter.put(
     const auth = req.auth!;
     const branchId = auth.session.activeBranchId;
     const body = parseBody(liveDraftSchema, req.body ?? {});
-    const result = await prisma.$transaction(async (tx) => {
-      const existing = await tx.registrationDraft.findFirst({
-        where: { staffId: auth.staff.id, branchId, kind: 'live' },
-        orderBy: { updatedAt: 'desc' },
-      });
-      const draft = existing
-        ? await tx.registrationDraft.update({
-            where: { id: existing.id },
-            data: {
-              data: body.data as Prisma.InputJsonValue,
-              label: body.label ?? existing.label,
-            },
-          })
-        : await tx.registrationDraft.create({
-            data: {
-              staffId: auth.staff.id,
-              branchId,
-              kind: 'live',
-              label: body.label ?? null,
-              data: body.data as Prisma.InputJsonValue,
-            },
-          });
-      await writeAuditLog(
-        {
-          actorId: auth.staff.id,
-          actorName: auth.staff.fullName,
-          actorRole: auth.staff.role,
-          action: 'SAVE_REGISTRATION_DRAFT',
-          entityType: 'registrationDraft',
-          entityId: draft.id,
-          branchId,
-          summary: `Saved live OP registration draft`,
-          metadata: { ...requestAuditContext(req), kind: 'live' },
-        },
-        tx,
-      );
-      return draft;
+    const existing = await prisma.registrationDraft.findFirst({
+      where: { staffId: auth.staff.id, branchId, kind: 'live' },
+      orderBy: { updatedAt: 'desc' },
     });
-    res.status(200).json({ draft: serializeDraft(result) });
+    const draft = existing
+      ? await prisma.registrationDraft.update({
+          where: { id: existing.id },
+          data: {
+            data: body.data as Prisma.InputJsonValue,
+            label: body.label ?? existing.label,
+          },
+        })
+      : await prisma.registrationDraft.create({
+          data: {
+            staffId: auth.staff.id,
+            branchId,
+            kind: 'live',
+            label: body.label ?? null,
+            data: body.data as Prisma.InputJsonValue,
+          },
+        });
+    res.status(200).json({ draft: serializeDraft(draft) });
   },
 );
 

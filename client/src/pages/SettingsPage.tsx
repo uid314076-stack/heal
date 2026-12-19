@@ -27,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
+import { DepartmentsClinicalServicesPanel } from '../components/DepartmentsClinicalServicesPanel';
 import { useClinic } from '../context/clinicContextCore';
 import { api, errorMessage } from '../lib/api';
 import { ROLE_HIERARCHY } from '../lib/rbac';
@@ -348,6 +349,23 @@ export const SettingsPage: React.FC = () => {
   // Allergies & Comorbidities Master inputs
   const [newMasterAllergy, setNewMasterAllergy] = useState('');
   const [newMasterCondition, setNewMasterCondition] = useState('');
+  const [newDeptName, setNewDeptName] = useState('');
+  const [newDeptCode, setNewDeptCode] = useState('');
+  const [showAddDeptModal, setShowAddDeptModal] = useState(false);
+  const [deptCategory, setDeptCategory] = useState('Clinical');
+  const [deptType, setDeptType] = useState('Specialty');
+  const [deptHod, setDeptHod] = useState('');
+  const [deptActive, setDeptActive] = useState(true);
+  const [deptDesc, setDeptDesc] = useState('');
+  const [deptQueuePrefix, setDeptQueuePrefix] = useState('');
+  const [deptStartToken, setDeptStartToken] = useState('1');
+  const [deptMaxTokens, setDeptMaxTokens] = useState('100');
+  const [deptAvgMin, setDeptAvgMin] = useState('10');
+  const [deptPriority, setDeptPriority] = useState('Seniors (60+) & emergencies first');
+  const [deptQueueMode, setDeptQueueMode] = useState('Doctor-wise queue');
+  const [deptSlipTitle, setDeptSlipTitle] = useState('');
+  const [deptRevisitDays, setDeptRevisitDays] = useState('15');
+  const [deptSaving, setDeptSaving] = useState(false);
 
   const [search, setSearch] = useState('');
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
@@ -492,6 +510,31 @@ export const SettingsPage: React.FC = () => {
         );
 
       case 'depts_services':
+        return (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs text-slate-500">
+                Departments &amp; services sync automatically to OP Registration, Token &amp; Queue, Doctor Calendar, and Clinical EMR.
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewDeptName('');
+                  setNewDeptCode('');
+                  setDeptQueuePrefix('');
+                  setDeptDesc('');
+                  setDeptHod('');
+                  setShowAddDeptModal(true);
+                }}
+                className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Department
+              </button>
+            </div>
+            <DepartmentsClinicalServicesPanel />
+          </div>
+        );
+
       case 'proc_master':
       case 'charge_master':
         return (
@@ -1589,6 +1632,226 @@ export const SettingsPage: React.FC = () => {
                   {staffSaving ? 'Saving...' : staffModalMode === 'edit' ? 'Save Changes' : 'Create Profile'}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Department Modal */}
+      {showAddDeptModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-4xl w-full p-5 space-y-4 shadow-2xl text-xs max-h-[92vh] overflow-y-auto">
+            <div className="flex items-start justify-between border-b pb-3">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900">Add Department</h3>
+                <p className="text-slate-500">Saved changes sync to OP Registration, Token &amp; Queue, Doctor Calendar and the Charge Master</p>
+              </div>
+              <button type="button" onClick={() => setShowAddDeptModal(false)} className="p-1 rounded hover:bg-slate-100 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              {/* Left 8 Cols: 1. Basic Information + 2. Token & Queue Rules */}
+              <div className="lg:col-span-8 space-y-4">
+                <div className="p-4 rounded-xl border border-slate-200 space-y-3">
+                  <div className="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">1 · Basic Information</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-semibold mb-1">Department name *</label>
+                      <input
+                        value={newDeptName}
+                        onChange={(e) => setNewDeptName(e.target.value)}
+                        placeholder="e.g. Dermatology"
+                        className="w-full px-3 py-2 border rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Department code *</label>
+                      <div className="flex gap-1.5">
+                        <input
+                          value={newDeptCode}
+                          onChange={(e) => setNewDeptCode(e.target.value.toUpperCase())}
+                          placeholder="DERM"
+                          className="flex-1 px-3 py-2 border rounded-lg font-mono uppercase"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const auto = newDeptName.trim().replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'DEPT';
+                            setNewDeptCode(auto);
+                            if (!deptQueuePrefix) setDeptQueuePrefix(auto.slice(0, 1));
+                          }}
+                          className="px-2.5 py-2 rounded-lg border bg-slate-50 hover:bg-slate-100 font-semibold cursor-pointer"
+                        >
+                          Auto
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Clinical category *</label>
+                      <select value={deptCategory} onChange={(e) => setDeptCategory(e.target.value)} className="w-full px-3 py-2 border rounded-lg bg-white">
+                        <option value="Clinical">Clinical</option>
+                        <option value="Diagnostic">Diagnostic</option>
+                        <option value="Support">Support</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Type *</label>
+                      <select value={deptType} onChange={(e) => setDeptType(e.target.value)} className="w-full px-3 py-2 border rounded-lg bg-white">
+                        <option value="Specialty">Specialty</option>
+                        <option value="General">General</option>
+                        <option value="Procedure">Procedure</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Head of department (HOD)</label>
+                      <select value={deptHod} onChange={(e) => setDeptHod(e.target.value)} className="w-full px-3 py-2 border rounded-lg bg-white">
+                        <option value="">- None -</option>
+                        {db.staff.filter((s) => s.role === 'doctor').map((d) => (
+                          <option key={d.id} value={d.fullName}>{d.fullName}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex items-center pt-5">
+                      <label className="flex items-center gap-2 font-bold cursor-pointer">
+                        <input type="checkbox" checked={deptActive} onChange={(e) => setDeptActive(e.target.checked)} />
+                        Active
+                      </label>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">Description</label>
+                    <textarea
+                      rows={2}
+                      value={deptDesc}
+                      onChange={(e) => setDeptDesc(e.target.value)}
+                      placeholder="Services offered, location in the clinic..."
+                      className="w-full px-3 py-2 border rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold mb-1">Branch *</label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {db.branches.map((b) => (
+                        <span key={b.id} className="px-3 py-1 rounded-full bg-slate-900 text-white font-bold">
+                          ✓ {b.name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl border border-slate-200 space-y-3">
+                  <div className="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">2 · Token &amp; Queue Management Rules</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block font-semibold mb-1">Queue prefix *</label>
+                      <input value={deptQueuePrefix} onChange={(e) => setDeptQueuePrefix(e.target.value.toUpperCase())} placeholder="D" className="w-full px-3 py-2 border rounded-lg font-mono uppercase" />
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Starting token no. *</label>
+                      <input type="number" min={1} value={deptStartToken} onChange={(e) => setDeptStartToken(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Max daily token capacity *</label>
+                      <input type="number" min={1} value={deptMaxTokens} onChange={(e) => setDeptMaxTokens(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Avg consultation time (min) *</label>
+                      <input type="number" min={1} value={deptAvgMin} onChange={(e) => setDeptAvgMin(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Priority logic</label>
+                      <select value={deptPriority} onChange={(e) => setDeptPriority(e.target.value)} className="w-full px-3 py-2 border rounded-lg bg-white">
+                        <option>Seniors (60+) &amp; emergencies first</option>
+                        <option>Emergencies first</option>
+                        <option>First-in, First-out (FIFO)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Queue mode</label>
+                      <select value={deptQueueMode} onChange={(e) => setDeptQueueMode(e.target.value)} className="w-full px-3 py-2 border rounded-lg bg-white">
+                        <option>Doctor-wise queue</option>
+                        <option>Department-wise queue</option>
+                      </select>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block font-semibold mb-1">Token slip title</label>
+                      <input value={deptSlipTitle} onChange={(e) => setDeptSlipTitle(e.target.value)} placeholder="Blank = OPD TOKEN · department name" className="w-full px-3 py-2 border rounded-lg" />
+                    </div>
+                    <div>
+                      <label className="block font-semibold mb-1">Revisit window (days)</label>
+                      <input type="number" min={0} value={deptRevisitDays} onChange={(e) => setDeptRevisitDays(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right 4 Cols: Department Summary Preview */}
+              <div className="lg:col-span-4">
+                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5 sticky top-2">
+                  <div className="font-extrabold text-slate-900 text-sm">Department summary</div>
+                  <div className="flex items-center gap-2.5 pb-2 border-b">
+                    <div className="w-9 h-9 rounded-xl bg-slate-900 text-white font-extrabold flex items-center justify-center">
+                      {newDeptCode.slice(0, 2) || '?'}
+                    </div>
+                    <div>
+                      <div className="font-bold text-slate-900">{newDeptName.trim() || 'New department'}</div>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                        {deptActive ? 'Active' : 'Inactive'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex justify-between"><span className="text-slate-500">Code</span><strong>{newDeptCode || '—'}</strong></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Category</span><strong>{deptCategory} · {deptType}</strong></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Branches</span><strong>{db.branches[0]?.name || 'Main'}</strong></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Token range</span><strong>{deptQueuePrefix || '?'}-{deptStartToken.padStart(2, '0')} to {deptQueuePrefix || '?'}-{deptMaxTokens}</strong></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Revisit window</span><strong>{deptRevisitDays} days</strong></div>
+                  <div className="flex justify-between"><span className="text-slate-500">HOD</span><strong>{deptHod || 'None'}</strong></div>
+                  <div className="pt-2 border-t flex flex-wrap gap-1">
+                    {['OP Reg', 'Queue', 'Calendar', 'Rx sync'].map((tag) => (
+                      <span key={tag} className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t">
+              <button type="button" onClick={() => setShowAddDeptModal(false)} className="px-4 py-2 rounded-xl border font-bold cursor-pointer">
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deptSaving}
+                onClick={async () => {
+                  if (!newDeptName.trim() || !newDeptCode.trim()) {
+                    notify('Department name and code are required.');
+                    return;
+                  }
+                  setDeptSaving(true);
+                  try {
+                    await api.createDepartment({
+                      name: newDeptName.trim(),
+                      code: newDeptCode.trim().toUpperCase(),
+                      revisitWindowDays: Number(deptRevisitDays) || 15,
+                    });
+                    await refreshData();
+                    notify(`Department "${newDeptName.trim()}" created and synced everywhere.`);
+                    setShowAddDeptModal(false);
+                  } catch (err) {
+                    notify(errorMessage(err));
+                  } finally {
+                    setDeptSaving(false);
+                  }
+                }}
+                className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold cursor-pointer"
+              >
+                {deptSaving ? 'Saving...' : 'Save Department'}
+              </button>
             </div>
           </div>
         </div>

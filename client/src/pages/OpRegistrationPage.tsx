@@ -146,12 +146,14 @@ export const OpRegistrationPage: React.FC = () => {
   const [newAllergyInput, setNewAllergyInput] = useState('');
   const [newComorbInput, setNewComorbInput] = useState('');
   const [medSearch, setMedSearch] = useState('');
+  const [customMed, setCustomMed] = useState('');
   const [medStrength, setMedStrength] = useState('500 mg');
   const [medFreq, setMedFreq] = useState('Twice daily (BD)');
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [printPaperSize, setPrintPaperSize] = useState<'A4' | 'A5'>('A4');
   const [reviewPendingWithToken, setReviewPendingWithToken] = useState<boolean | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [createdBanner, setCreatedBanner] = useState<{ patientName: string; tokenNumber?: string; withToken: boolean } | null>(null);
   const [formErrors, setFormErrors] = useState<string[]>([]);
 
@@ -468,7 +470,9 @@ export const OpRegistrationPage: React.FC = () => {
   };
 
   const handleSubmit = async (withToken: boolean) => {
+    if (submitting) return;
     if (!runValidation(withToken)) return;
+    setSubmitting(true);
     const cleanPhone = form.mobile.replace(/\D/g, '');
     const ageNum = Number(form.ageValue);
 
@@ -534,10 +538,13 @@ export const OpRegistrationPage: React.FC = () => {
         generateToken: withToken,
       });
     } catch (err) {
+      setSubmitting(false);
       setReviewPendingWithToken(null);
       setFormErrors([err instanceof Error ? err.message : 'Registration failed. Please check your entries.']);
       return;
     }
+
+    setSubmitting(false);
 
     const savedName = form.fullName.trim();
     setReviewPendingWithToken(null);
@@ -1156,6 +1163,13 @@ export const OpRegistrationPage: React.FC = () => {
                               <option key={m.id} value={m.displayName}>{m.displayName}</option>
                             ))}
                           </select>
+                          <input
+                            type="text"
+                            value={customMed}
+                            onChange={(e) => setCustomMed(e.target.value)}
+                            placeholder="Custom medicine…"
+                            className="w-full sm:w-44 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 placeholder:text-slate-400"
+                          />
                           <select
                             value={medFreq}
                             onChange={(e) => setMedFreq(e.target.value)}
@@ -1168,21 +1182,23 @@ export const OpRegistrationPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              if (!medSearch) return;
+                              const label = customMed.trim() || medSearch;
+                              if (!label) return;
                               setForm((p) => ({
                                 ...p,
                                 currentMedicines: [
                                   ...p.currentMedicines,
                                   {
                                     id: `cm-${Date.now()}`,
-                                    medicineLabel: medSearch,
-                                    strength: medStrength,
+                                    medicineLabel: label,
+                                    strength: customMed.trim() ? '' : medStrength,
                                     frequency: medFreq,
                                     sourceKind: 'patient_reported',
                                   },
                                 ],
                               }));
                               setMedSearch('');
+                              setCustomMed('');
                             }}
                             className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold"
                           >
@@ -1714,10 +1730,15 @@ export const OpRegistrationPage: React.FC = () => {
               </button>
               <button
                 type="button"
+                disabled={submitting}
                 onClick={() => handleSubmit(reviewPendingWithToken)}
-                className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold cursor-pointer"
               >
-                {reviewPendingWithToken ? 'Confirm & Create OP + Token' : 'Confirm & Register OP'}
+                {submitting
+                  ? 'Creating...'
+                  : reviewPendingWithToken
+                  ? 'Confirm & Create OP + Token'
+                  : 'Confirm & Register OP'}
               </button>
             </div>
           </div>

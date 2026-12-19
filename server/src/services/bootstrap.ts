@@ -167,15 +167,11 @@ export async function buildBootstrap(staff: StaffUser, activeBranchId: string) {
     prisma.reasonOption.findMany({ orderBy: [{ category: 'asc' }, { sortOrder: 'asc' }] }),
     prisma.messageTemplate.findMany({ where: { isActive: true }, orderBy: { code: 'asc' } }),
     prisma.patient.findMany({
-      where: { deletedAt: null, ...patientBranchFilter },
+      where: patientBranchFilter,
       include: patientInclude,
       orderBy: { createdAt: 'desc' },
     }),
-    prisma.patient.findMany({
-      where: { deletedAt: { not: null }, ...patientBranchFilter },
-      include: patientInclude,
-      orderBy: { createdAt: 'desc' },
-    }),
+    Promise.resolve([] as Array<Awaited<ReturnType<typeof prisma.patient.findMany>>[number]>),
     prisma.appointment.findMany({ where: { branchId: branch }, orderBy: { createdAt: 'desc' } }),
     prisma.doctorSlotBlock.findMany({ where: { branchId: branch }, orderBy: { blockDate: 'asc' } }),
     prisma.visit.findMany({ where: { branchId: branch }, orderBy: { registeredAt: 'desc' } }),

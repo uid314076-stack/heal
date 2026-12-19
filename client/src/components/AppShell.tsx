@@ -22,6 +22,7 @@ import {
   RefreshCw,
   Search,
   Settings,
+  Users,
   Stethoscope,
   Syringe,
   UserCheck,
@@ -254,11 +255,32 @@ export const AppShell: React.FC<AppShellProps> = ({ title, subtitle, children })
                 <span>Reports &amp; Audit</span>
               </NavLink>
             )}
-            {canAccessRoute(currentUser.role, '/settings') && (
-              <NavLink to="/settings" onClick={onNavClick} className={({ isActive }) => navItemClass(isActive)}>
-                <Settings className="w-4 h-4 shrink-0" />
-                <span>System Settings</span>
-              </NavLink>
+            {(canAccessRoute(currentUser.role, '/settings') ||
+              canAccessRoute(currentUser.role, '/users-staff') ||
+              canAccessRoute(currentUser.role, '/departments')) && (
+              <div className="pt-2">
+                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F5B461]/80">
+                  Settings
+                </div>
+                {canAccessRoute(currentUser.role, '/settings') && (
+                  <NavLink to="/settings" onClick={onNavClick} className={({ isActive }) => navItemClass(isActive)}>
+                    <Settings className="w-4 h-4 shrink-0" />
+                    <span>System Settings</span>
+                  </NavLink>
+                )}
+                {canAccessRoute(currentUser.role, '/users-staff') && (
+                  <NavLink to="/users-staff" onClick={onNavClick} className={({ isActive }) => navItemClass(isActive)}>
+                    <Users className="w-4 h-4 shrink-0" />
+                    <span>Users &amp; Staff</span>
+                  </NavLink>
+                )}
+                {canAccessRoute(currentUser.role, '/departments') && (
+                  <NavLink to="/departments" onClick={onNavClick} className={({ isActive }) => navItemClass(isActive)}>
+                    <Building2 className="w-4 h-4 shrink-0" />
+                    <span>Departments &amp; Services</span>
+                  </NavLink>
+                )}
+              </div>
             )}
           </div>
         </nav>

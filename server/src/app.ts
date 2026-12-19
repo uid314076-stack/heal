@@ -27,6 +27,8 @@ import { recycleBinRouter } from './routes/recycle-bin.js';
 import { registrationRouter } from './routes/registration.js';
 import { reportsRouter } from './routes/reports.js';
 import { settingsRouter } from './routes/settings.js';
+import usersStaffRouter from './routes/users-staff.js';
+import departmentsRouter from './routes/departments.js';
 
 // Respect X-Forwarded-* only when the deployment explicitly enables it.
 export function resolveTrustProxy(raw: string | undefined): boolean | number | string {
@@ -49,7 +51,11 @@ function originAllowed(
   if (!origin) return true;
   if (configuredClientOrigin && origin === configuredClientOrigin) return true;
   const host = req.get('host');
-  return Boolean(host) && origin === `${req.protocol}://${host}`;
+  if (Boolean(host) && origin === `${req.protocol}://${host}`) return true;
+  if (process.env.NODE_ENV !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$/.test(origin)) {
+    return true;
+  }
+  return false;
 }
 
 export function createApp() {
@@ -63,6 +69,8 @@ export function createApp() {
   // the single configured CLIENT_ORIGIN, and cookies are accepted for it.
   if (clientOrigin) {
     app.use(cors({ origin: clientOrigin, credentials: true }));
+  } else if (process.env.NODE_ENV !== 'production') {
+    app.use(cors({ origin: true, credentials: true }));
   }
 
   // Reject cross-origin writes before parsing their bodies.
@@ -107,6 +115,8 @@ export function createApp() {
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/reports', reportsRouter);
   app.use('/api/settings', settingsRouter);
+  app.use('/api/users-staff', usersStaffRouter);
+  app.use('/api/departments', departmentsRouter);
   app.use('/api/message-templates', messageTemplatesRouter);
   app.use('/api/recycle-bin', recycleBinRouter);
   app.use('/api/csv', csvIoRouter);

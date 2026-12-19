@@ -21,6 +21,8 @@ import { BillingPage } from './pages/BillingPage';
 import { FollowUpPage } from './pages/FollowUpPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { UsersStaffPage } from './pages/UsersStaffPage';
+import { DepartmentsPage } from './pages/DepartmentsPage';
 
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -104,6 +106,8 @@ export function App() {
             <Route path="/follow-up" element={<GuardedRoute path="/follow-up" element={<FollowUpPage />} />} />
             <Route path="/reports" element={<GuardedRoute path="/reports" element={<ReportsPage />} />} />
             <Route path="/settings" element={<GuardedRoute path="/settings" element={<SettingsPage />} />} />
+            <Route path="/users-staff" element={<GuardedRoute path="/users-staff" element={<UsersStaffPage />} />} />
+            <Route path="/departments" element={<GuardedRoute path="/departments" element={<DepartmentsPage />} />} />
             <Route path="*" element={<RootRedirect />} />
           </Routes>
         </BrowserRouter>
